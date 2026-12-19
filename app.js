@@ -20,54 +20,39 @@ function generatePngAppIcon() {
     canvas.height = 180;
     const ctx = canvas.getContext('2d');
 
-    // Deep Edgemoor green background
     ctx.fillStyle = '#064e3b';
     ctx.fillRect(0, 0, 180, 180);
 
-    // Outer court lines (white)
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 5;
     ctx.strokeRect(22, 26, 136, 128);
 
-    // Singles sidelines
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(40, 26);
-    ctx.lineTo(40, 154);
-    ctx.moveTo(140, 26);
-    ctx.lineTo(140, 154);
-    // Service lines
-    ctx.moveTo(40, 58);
-    ctx.lineTo(140, 58);
-    ctx.moveTo(40, 122);
-    ctx.lineTo(140, 122);
-    // Center service line
-    ctx.moveTo(90, 58);
-    ctx.lineTo(90, 122);
+    ctx.moveTo(40, 26); ctx.lineTo(40, 154);
+    ctx.moveTo(140, 26); ctx.lineTo(140, 154);
+    ctx.moveTo(40, 58); ctx.lineTo(140, 58);
+    ctx.moveTo(40, 122); ctx.lineTo(140, 122);
+    ctx.moveTo(90, 58); ctx.lineTo(90, 122);
     ctx.stroke();
 
-    // Net line across the center
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 4;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(14, 90);
-    ctx.lineTo(166, 90);
+    ctx.moveTo(14, 90); ctx.lineTo(166, 90);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Tennis ball centered on the court
     ctx.fillStyle = '#bef264';
     ctx.beginPath();
     ctx.arc(90, 90, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle dark green ring so the ball pops off the court lines
     ctx.strokeStyle = '#064e3b';
     ctx.lineWidth = 5;
     ctx.stroke();
 
-    // Carved-out "C" shape inside the tennis ball (matching the court green)
     ctx.strokeStyle = '#064e3b';
     ctx.lineWidth = 14;
     ctx.lineCap = 'round';
@@ -326,26 +311,30 @@ async function toggleChecklist(taskId) {
   }
 }
 
+// Completed assigned tasks are automatically hidden from the app UI
+// while staying permanently logged inside the Assigned_Tasks Google Sheet.
 function renderAssignedTasks() {
   const container = document.getElementById('assignedTasksContainer');
   const isAdmin = state.adminUsers.includes(state.currentUser);
-  const visible = (isAdmin || IS_DEV_MODE)
-    ? state.assignedTasks
-    : state.assignedTasks.filter(t => t.assignedTo === state.currentUser || !t.assignedTo);
+  const visible = state.assignedTasks.filter(t => {
+    if (t.done) return false; // Hide completed tasks from app
+    if (isAdmin || IS_DEV_MODE) return true;
+    return t.assignedTo === state.currentUser || !t.assignedTo;
+  });
 
   if (visible.length === 0) {
-    container.innerHTML = '<div class="task-sub">No assigned tasks right now.</div>';
+    container.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
     return;
   }
 
   container.innerHTML = visible.map(t => `
-    <div class="task-row">
-      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleAssigned('${t.id}')" />
+    <div class="task-row" id="task-row-${t.id}">
+      <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
       <div>
-        <div class="task-label ${t.done ? 'done' : ''}">
+        <div class="task-label">
           <strong>[${t.shiftType}]</strong> ${t.label}
         </div>
-        <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}${t.done ? ' • Done: ' + t.completedAt : ''}</div>
+        <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
       </div>
     </div>
   `).join('');
@@ -393,10 +382,16 @@ async function submitAssignedTask() {
 }
 
 async function toggleAssigned(taskId) {
+  const rowEl = document.getElementById('task-row-' + taskId);
+  if (rowEl) {
+    rowEl.style.opacity = '0.45';
+    rowEl.style.textDecoration = 'line-through';
+  }
   const data = await postAction({ action: 'toggleAssignedTask', taskId, staffName: state.currentUser });
   if (data.assignedTasks) {
     state.assignedTasks = data.assignedTasks;
-    renderAssignedTasks();
+    showBanner('Task completed & archived to sheet!');
+    setTimeout(() => renderAssignedTasks(), 600);
   }
 }
 
