@@ -3,6 +3,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLml
 const params = new URLSearchParams(window.location.search);
 const IS_DEV_MODE = params.get('dev') === '1';
 const COVER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const CACHE_KEY = 'courtdesk_cache_v1';
 
 let state = {
   staff: [],
@@ -67,6 +68,39 @@ function generatePngAppIcon() {
   } catch (e) {}
 }
 
+// Instant cache read so the app never sits blank for 10 seconds
+function hydrateFromCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    state.staff = data.staff || [];
+    state.shifts = data.shifts || [];
+    state.checklist = data.checklist || [];
+    state.assignedTasks = data.assignedTasks || [];
+    if (data.adminUsers) state.adminUsers = data.adminUsers;
+    setupLockedIdentity();
+    populateMonthFilter();
+    renderAll();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function saveToCache(data) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      staff: data.staff || [],
+      shifts: data.shifts || [],
+      checklist: data.checklist || [],
+      assignedTasks: data.assignedTasks || [],
+      adminUsers: data.adminUsers || ['Andy Orban'],
+      ts: Date.now()
+    }));
+  } catch (e) {}
+}
+
 function playLaunchIntro() {
   if (!state.currentUser) return;
   if (sessionStorage.getItem('intro_played') === '1' && !IS_DEV_MODE) return;
@@ -81,10 +115,17 @@ function playLaunchIntro() {
   overlay.style.display = 'block';
   overlay.classList.remove('fade-out');
 
+  // At ~3.2s the ball lands at the top & expands -> trigger the waterfall drop on Home cards
   setTimeout(() => {
+    document.body.classList.add('waterfall-active');
     overlay.classList.add('fade-out');
-    setTimeout(() => { overlay.style.display = 'none'; }, 480);
-  }, 2150);
+    setTimeout(() => {
+      overlay.style.display = 'none';
+    }, 480);
+    setTimeout(() => {
+      document.body.classList.remove('waterfall-active');
+    }, 1200);
+  }, 3150);
 }
 
 function isCoverLockedLocally(row, slot) {
@@ -113,8 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (urlUser) localStorage.setItem('proshop_user', urlUser);
   state.currentUser = localStorage.getItem('proshop_user') || '';
 
+  // 1. Render instantly from localStorage cache (0ms!)
+  hydrateFromCache();
+
+  // 2. Play the cinematic intro while fresh data loads silently in the background
   if (state.currentUser) playLaunchIntro();
-  loadData();
+
+  // 3. Background sync with Google Sheets
+  loadData(false);
 });
 
 function showBanner(msg, isError = false) {
@@ -147,7 +194,7 @@ function closeOutro() {
   if (el) el.style.display = 'none';
 }
 
-async function loadData() {
+async function loadData(manualSync = false) {
   try {
     const res = await fetch(API_URL);
     const data = await res.json();
@@ -157,11 +204,16 @@ async function loadData() {
     state.assignedTasks = data.assignedTasks || [];
     if (data.adminUsers) state.adminUsers = data.adminUsers;
 
+    saveToCache(data);
     setupLockedIdentity();
     populateMonthFilter();
     renderAll();
+
+    if (manualSync) showBanner('Synced with Google Sheets!');
   } catch (err) {
-    showBanner('Failed to sync with Google Sheets: ' + err.message, true);
+    if (manualSync || state.shifts.length === 0) {
+      showBanner('Failed to sync with Google Sheets: ' + err.message, true);
+    }
   }
 }
 
@@ -278,7 +330,6 @@ function renderHome() {
     pill.textContent = '🏖️ Off Shift Today';
   }
 
-  // Next 3 personal shifts
   const me = state.currentUser.toLowerCase();
   const myNext = state.shifts.filter(s => me && s.staff.toLowerCase().indexOf(me) !== -1).slice(0, 3);
   const myContainer = document.getElementById('homeMyShifts');
@@ -303,7 +354,6 @@ function renderHome() {
     }).join('');
   }
 
-  // Next 3 open shifts
   const openNext = state.shifts.filter(s => s.isOpen).slice(0, 3);
   const openContainer = document.getElementById('homeOpenShifts');
   if (openNext.length === 0) {
@@ -323,7 +373,6 @@ function renderHome() {
     }).join('');
   }
 
-  // Open assigned tasks
   const isAdmin = state.adminUsers.includes(state.currentUser);
   const tasks = state.assignedTasks.filter(t => {
     if (t.done) return false;
@@ -449,6 +498,7 @@ async function requestCover(row, slot, currentStaff, btnEl) {
         if (isCoverLockedLocally(s.row, s.slot)) s.coverSentRecent = true;
       });
       state.shifts = data.shifts;
+      saveToCache(state);
     }
     renderHome();
     renderShifts();
@@ -458,7 +508,6 @@ async function requestCover(row, slot, currentStaff, btnEl) {
   }
 }
 
-// Instant feedback: "Claiming..." -> "Claimed!" (green for 10s) -> switches to "Need Cover"
 async function claimShift(row, slot, btnEl) {
   if (btnEl) {
     btnEl.disabled = true;
@@ -473,6 +522,7 @@ async function claimShift(row, slot, btnEl) {
       showBanner('Already claimed by ' + data.claimedBy, true);
       if (data.shifts) {
         state.shifts = data.shifts;
+        saveToCache(state);
         renderAll();
       }
       return;
@@ -484,7 +534,10 @@ async function claimShift(row, slot, btnEl) {
     }
     showBanner('Shift claimed! Updating to Need Cover in 10s.');
 
-    if (data.shifts) state.shifts = data.shifts;
+    if (data.shifts) {
+      state.shifts = data.shifts;
+      saveToCache(state);
+    }
 
     setTimeout(() => {
       renderAll();
@@ -534,6 +587,7 @@ async function toggleChecklist(taskId) {
   const data = await postAction({ action: 'toggleChecklist', taskId, staffName: state.currentUser });
   if (data.checklist) {
     state.checklist = data.checklist;
+    saveToCache(state);
     renderChecklist();
   }
 }
@@ -583,6 +637,7 @@ async function submitAssignedTask() {
     });
     if (data.assignedTasks) {
       state.assignedTasks = data.assignedTasks;
+      saveToCache(state);
       document.getElementById('assignTaskLabel').value = '';
       document.getElementById('assignDueDate').value = '';
       renderHome();
@@ -618,6 +673,7 @@ async function toggleAssigned(taskId) {
   const data = await postAction({ action: 'toggleAssignedTask', taskId, staffName: state.currentUser });
   if (data.assignedTasks) {
     state.assignedTasks = data.assignedTasks;
+    saveToCache(state);
     showBanner('Task completed & archived to sheet!');
     setTimeout(() => {
       renderHome();
