@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLmlYNm8HZjCKtrMQfdiuQwj2KDZNsfkxBYyYhk3kQgmbqGR/exec';
+const API_URL = 'PASTE_YOUR_EXISTING_EXEC_URL_HERE';
 
 let state = {
   staff: [],
@@ -14,7 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const dateInput = document.getElementById('analyticsDate');
   if (dateInput) dateInput.value = today;
 
-  // Start each analytics tier with 1 blank 15-min range picker
   ['range0List', 'range2List', 'range4List', 'range6List'].forEach(id => addTimeRange(id));
 
   const params = new URLSearchParams(window.location.search);
@@ -50,7 +49,7 @@ async function loadData() {
     state.assignedTasks = data.assignedTasks || [];
     if (data.adminUsers) state.adminUsers = data.adminUsers;
 
-    populateUserDropdown();
+    setupLockedIdentity();
     populateMonthFilter();
     renderShifts();
     renderChecklist();
@@ -60,35 +59,47 @@ async function loadData() {
   }
 }
 
-function populateUserDropdown() {
-  const sel = document.getElementById('userSelect');
+function setupLockedIdentity() {
   const assignSel = document.getElementById('assignToSelect');
+  const initialSel = document.getElementById('initialUserSelect');
   const names = state.staff.map(s => s.fullName);
 
-  // Include admins in the user switcher (not in Shift dropdowns / Staff_Directory)
+  // Admin task assignment dropdown includes "Everyone (Individual)" option
+  assignSel.innerHTML =
+    `<option value="ALL">📢 Everyone (Individual Checklist)</option>` +
+    names.map(n => `<option value="${n}">${n}</option>`).join('');
+
+  // First-time sign-in modal lists staff + admins
   const allUsers = [...names];
   state.adminUsers.forEach(a => {
     if (!allUsers.includes(a)) allUsers.push(a);
   });
-
-  sel.innerHTML = allUsers.map(n => `<option value="${n}">${n}</option>`).join('');
-  assignSel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join('');
+  initialSel.innerHTML = allUsers.map(n => `<option value="${n}">${n}</option>`).join('');
 
   if (state.currentUser && allUsers.includes(state.currentUser)) {
-    sel.value = state.currentUser;
-  } else if (allUsers.length > 0) {
-    state.currentUser = allUsers[0];
-    sel.value = state.currentUser;
+    document.getElementById('lockedUserName').textContent = state.currentUser;
+    document.getElementById('loginModal').style.display = 'none';
+  } else {
+    document.getElementById('loginModal').style.display = 'flex';
   }
   updateAdminUI();
 }
 
-function onUserChange() {
-  state.currentUser = document.getElementById('userSelect').value;
-  localStorage.setItem('proshop_user', state.currentUser);
+function lockUserIdentity() {
+  const chosen = document.getElementById('initialUserSelect').value;
+  if (!chosen) return;
+  state.currentUser = chosen;
+  localStorage.setItem('proshop_user', chosen);
+  document.getElementById('lockedUserName').textContent = chosen;
+  document.getElementById('loginModal').style.display = 'none';
   updateAdminUI();
   renderShifts();
   renderAssignedTasks();
+}
+
+function unlockDeviceForAdmin() {
+  if (!state.adminUsers.includes(state.currentUser)) return;
+  document.getElementById('loginModal').style.display = 'flex';
 }
 
 function updateAdminUI() {
@@ -104,7 +115,7 @@ function populateMonthFilter() {
 
   state.shifts.forEach(s => {
     if (!s.dateStr) return;
-    const ym = s.dateStr.slice(0, 7); // YYYY-MM
+    const ym = s.dateStr.slice(0, 7);
     if (!months.has(ym)) {
       const [y, m] = ym.split('-');
       const d = new Date(parseInt(y, 10), parseInt(m, 10) - 1, 1);
@@ -202,7 +213,7 @@ function renderChecklist() {
   const pm = state.checklist.filter(t => t.phase === 'PM Shift');
 
   const renderList = (items) => items.length === 0
-    ? '<div class="task-sub">No tasks loaded. Tap Sync Now.</div>'
+    ? '<div class="task-sub">No tasks loaded. Tap Sync.</div>'
     : items.map(t => `
       <div class="task-row">
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleChecklist('${t.id}')" />
@@ -251,22 +262,43 @@ function renderAssignedTasks() {
 }
 
 async function submitAssignedTask() {
+  const btn = document.getElementById('assignTaskBtn');
   const assignedTo = document.getElementById('assignToSelect').value;
   const shiftType = document.getElementById('assignShiftType').value;
   const label = document.getElementById('assignTaskLabel').value.trim();
   const dueDate = document.getElementById('assignDueDate').value.trim();
   if (!label) return showBanner('Enter a task description.', true);
 
-  const data = await postAction({
-    action: 'addAssignedTask',
-    task: { assignedTo, shiftType, label, dueDate, assignedBy: state.currentUser }
-  });
-  if (data.assignedTasks) {
-    state.assignedTasks = data.assignedTasks;
-    document.getElementById('assignTaskLabel').value = '';
-    document.getElementById('assignDueDate').value = '';
-    renderAssignedTasks();
-    showBanner('Task added to ' + assignedTo + '\'s agenda!');
+  btn.disabled = true;
+  btn.textContent = 'Assigning task...';
+
+  try {
+    const data = await postAction({
+      action: 'addAssignedTask',
+      task: { assignedTo, shiftType, label, dueDate, assignedBy: state.currentUser }
+    });
+    if (data.assignedTasks) {
+      state.assignedTasks = data.assignedTasks;
+      document.getElementById('assignTaskLabel').value = '';
+      document.getElementById('assignDueDate').value = '';
+      renderAssignedTasks();
+
+      btn.textContent = 'Task assigned!';
+      btn.classList.add('btn-success');
+      showBanner(assignedTo === 'ALL' ? 'Assigned to everyone individually!' : `Task assigned to ${assignedTo}!`);
+
+      setTimeout(() => {
+        btn.textContent = '+ Add Task to Agenda';
+        btn.classList.remove('btn-success');
+        btn.disabled = false;
+      }, 2500);
+    } else {
+      throw new Error('Could not save task.');
+    }
+  } catch (err) {
+    btn.textContent = '+ Add Task to Agenda';
+    btn.disabled = false;
+    showBanner('Error assigning task: ' + err.message, true);
   }
 }
 
@@ -278,7 +310,6 @@ async function toggleAssigned(taskId) {
   }
 }
 
-// 15-minute increment time pickers for Court Analytics
 function addTimeRange(containerId) {
   const container = document.getElementById(containerId);
   const row = document.createElement('div');
@@ -311,7 +342,22 @@ function collectRanges(containerId) {
   return parts.length > 0 ? parts.join(', ') : 'None';
 }
 
+function updateLiveUtilization() {
+  const avail = parseFloat(document.getElementById('hoursAvail').value);
+  const used = parseFloat(document.getElementById('hoursUsed').value);
+  const el = document.getElementById('liveUtilPct');
+  if (!isNaN(avail) && avail > 0 && !isNaN(used) && used >= 0) {
+    el.textContent = Math.round((used / avail) * 100) + '%';
+  } else {
+    el.textContent = '--%';
+  }
+}
+
 async function submitAnalytics() {
+  const btn = document.getElementById('submitAnalyticsBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving report...';
+
   const entry = {
     date: document.getElementById('analyticsDate').value,
     loggedBy: state.currentUser,
@@ -324,12 +370,24 @@ async function submitAnalytics() {
     notes: document.getElementById('analyticsNotes').value.trim()
   };
 
-  showBanner('Saving court report...');
-  const data = await postAction({ action: 'submitAnalytics', entry });
-  if (data.ok) {
-    showBanner(`Logged! Court utilization: ${data.pct}%`);
-    document.getElementById('analyticsNotes').value = '';
-  } else {
+  try {
+    const data = await postAction({ action: 'submitAnalytics', entry });
+    if (data.ok) {
+      btn.textContent = `Logged! (${data.pct}%)`;
+      btn.classList.add('btn-success');
+      showBanner(`Logged! Court utilization: ${data.pct}%`);
+      document.getElementById('analyticsNotes').value = '';
+      setTimeout(() => {
+        btn.textContent = 'Log Court Report';
+        btn.classList.remove('btn-success');
+        btn.disabled = false;
+      }, 2500);
+    } else {
+      throw new Error('Save failed');
+    }
+  } catch (err) {
+    btn.textContent = 'Log Court Report';
+    btn.disabled = false;
     showBanner('Error saving report.', true);
   }
 }
