@@ -14,6 +14,7 @@
     :root {
       --green: #064e3b;
       --green-light: #047857;
+      --lime: #bef264;
       --bg: #f3f4f6;
       --card: #ffffff;
       --text: #111827;
@@ -57,7 +58,7 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .card h2 { font-size: 16px; margin-bottom: 10px; color: var(--green); }
+    .card h2 { font-size: 16px; margin-bottom: 10px; color: var(--green); display: flex; align-items: center; justify-content: space-between; }
     .card h3 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
     .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .filter-row select, .filter-row input { flex: 1; min-width: 140px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
@@ -68,15 +69,15 @@
     .badge-am { background: #dbeafe; color: #1e40af; }
     .badge-pm { background: #ede9fe; color: #5b21b6; }
     .badge-open { background: var(--amber); color: var(--amber-text); }
-    .btn { background: var(--green); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
-    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn { background: var(--green); color: #fff; border: none; padding: 10px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; background: #6b7280; }
     .btn-success { background: #16a34a; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); }
-    .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .task-row:last-child { border-bottom: none; }
     .task-row input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
-    .task-label { font-size: 15px; line-height: 1.35; }
+    .task-label { font-size: 14.5px; line-height: 1.35; }
     .task-label.done { text-decoration: line-through; color: var(--muted); }
     .task-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .admin-panel { background: #f0fdf4; border: 1px solid #86efac; }
@@ -88,95 +89,62 @@
     .range-row input[type="time"] { flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
     .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
 
-    /* Stadium-Render Summary Counter Tiles */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    /* Home Hero Animated Court Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 12px;
-    }
-    .summary-tile {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .summary-tile .tile-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.18);
     }
-    .summary-tile .tile-value {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
+    .hero-text h2 { color: #fff; font-size: 19px; margin-bottom: 4px; }
+    .hero-sub { font-size: 13px; color: #bef264; font-weight: 700; letter-spacing: 0.2px; }
+    .hero-status { display: inline-block; margin-top: 8px; background: rgba(255,255,255,0.16); padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+
+    /* Mini Court SVG Animation (Ball bouncing IN) */
+    .mini-court { position: relative; width: 92px; height: 60px; border: 2px solid rgba(255,255,255,0.85); border-radius: 4px; flex-shrink: 0; background: rgba(255,255,255,0.06); overflow: hidden; }
+    .mini-court::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.7); border-left: 1px dashed #fff; }
+    .mini-court::after { content: ''; position: absolute; top: 50%; left: 16%; right: 16%; height: 1px; background: rgba(255,255,255,0.55); }
+    .bounce-ball-in {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 1.5px solid #064e3b;
+      top: 24px;
+      left: 14px;
+      animation: bounceInCourt 1.8s ease-in-out infinite alternate;
     }
-    .summary-tile .tile-sub {
-      font-size: 11px;
-      color: var(--green-light);
-      font-weight: 600;
-      margin-top: 2px;
+    @keyframes bounceInCourt {
+      0%   { transform: translate(0px, -10px) scale(1.05); }
+      35%  { transform: translate(22px, 12px) scale(0.95); }
+      55%  { transform: translate(34px, -12px) scale(1.1); }
+      85%  { transform: translate(54px, 8px) scale(0.92); }
+      100% { transform: translate(62px, -6px) scale(1); }
     }
 
+    /* Quick Action Pills on Home */
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .qa-btn { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--green); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+
+    /* Compact preview row inside Home cards */
+    .mini-shift-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .mini-shift-row:last-child { border-bottom: none; }
+    .link-btn { background: none; border: none; color: var(--green-light); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
     /* Donut Ring Utilization Card */
-    .donut-card {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .donut-ring {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: conic-gradient(var(--green) var(--pct, 0%), #e5e7eb 0%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background 0.3s ease;
-    }
-    .donut-hole {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--green);
-    }
-    .donut-info .donut-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .donut-pills {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-      flex-wrap: wrap;
-    }
-    .donut-pill {
-      background: #ecfdf5;
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
+    .donut-card { display: flex; align-items: center; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .donut-ring { width: 78px; height: 78px; border-radius: 50%; background: conic-gradient(var(--green) var(--pct, 0%), #e5e7eb 0%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.3s ease; }
+    .donut-hole { width: 56px; height: 56px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: var(--green); }
+    .donut-info .donut-title { font-size: 18px; font-weight: 800; color: var(--text); }
+    .donut-pills { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .donut-pill { background: #ecfdf5; color: var(--green); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
 
     .resource-list { padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #374151; }
     .resource-list li { margin-bottom: 5px; }
@@ -185,6 +153,55 @@
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
+    /* Full-Screen Launch & Outro Animations */
+    .anim-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #064e3b 0%, #022c22 100%);
+      color: #fff;
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      animation: fadeOverlayIn 0.25s ease;
+    }
+    @keyframes fadeOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .anim-court-lg {
+      position: relative;
+      width: 220px;
+      height: 136px;
+      border: 3px solid rgba(255,255,255,0.9);
+      border-radius: 6px;
+      margin-bottom: 22px;
+      background: rgba(255,255,255,0.06);
+    }
+    .anim-court-lg::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-left: 2px dashed rgba(255,255,255,0.85); }
+    .anim-court-lg::after { content: ''; position: absolute; top: 50%; left: 16%; right: 16%; height: 2px; background: rgba(255,255,255,0.65); }
+    .anim-ball-out {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 2.5px solid #064e3b;
+      top: 58px;
+      left: 16px;
+      animation: bounceOutCourt 2.2s ease-out forwards;
+    }
+    @keyframes bounceOutCourt {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      30%  { transform: translate(75px, -34px) scale(1.15); }
+      55%  { transform: translate(145px, 14px) scale(0.95); }
+      75%  { transform: translate(195px, -22px) scale(1.05); }
+      100% { transform: translate(248px, 12px) scale(0.85); opacity: 0.9; }
+    }
+    .anim-overlay h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .anim-overlay p { font-size: 16px; color: var(--lime); font-weight: 700; margin-bottom: 22px; }
+
+    /* Bottom Navigation (5 crisp tabs: Home, Schedule, Checklist, Analytics, Resources) */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -200,10 +217,10 @@
     nav.bottom-nav button {
       flex: 1;
       height: 54px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       background: none;
       border: none;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
@@ -213,27 +230,11 @@
       justify-content: center;
       gap: 3px;
     }
-    nav.bottom-nav button span { font-size: 21px; line-height: 1; }
+    nav.bottom-nav button span { font-size: 20px; line-height: 1; }
     nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -4px; }
 
-    #loginModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 78, 59, 0.94);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    #loginModal .modal-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 24px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-    }
+    #loginModal { display: none; position: fixed; inset: 0; background: rgba(6, 78, 59, 0.94); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+    #loginModal .modal-card { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
     #loginModal h2 { color: var(--green); margin-bottom: 6px; }
     #loginModal p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
     #loginModal select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
@@ -244,6 +245,17 @@
   </style>
 </head>
 <body>
+  <!-- End-of-Day Outro Animation ("Headed OUT for the day?") -->
+  <div id="outroOverlay" class="anim-overlay">
+    <div class="anim-court-lg">
+      <div class="anim-ball-out"></div>
+    </div>
+    <h2>Analytics Logged!</h2>
+    <p>Headed OUT for the day? 🎾</p>
+    <button class="btn" style="background:var(--lime); color:#064e3b; padding:12px 24px; font-size:15px;" onclick="closeOutro()">Back to CourtDesk</button>
+  </div>
+
+  <!-- First-Time Device Identity Lock Modal -->
   <div id="loginModal">
     <div class="modal-card">
       <h2>Welcome to CourtDesk</h2>
@@ -276,8 +288,51 @@
   <div class="container">
     <div id="statusBanner"></div>
 
+    <!-- HOME TAB (Landing Page) -->
+    <section id="tab-home" class="tab-content active">
+      <div class="hero-banner">
+        <div class="hero-text">
+          <h2 id="welcomeHeadline">Welcome back!</h2>
+          <div class="hero-sub">Let's lock in. 🎾</div>
+          <div class="hero-status" id="todayShiftPill">Checking today's shift...</div>
+        </div>
+        <div class="mini-court" aria-hidden="true">
+          <div class="bounce-ball-in"></div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="qa-btn" onclick="jumpToTab('analytics')">📊 Log Analytics</button>
+        <button class="qa-btn" onclick="jumpToTab('resources')">📘 Match Rules</button>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>My Next 3 Shifts</span>
+          <button class="link-btn" onclick="jumpToTab('schedule')">View All →</button>
+        </h2>
+        <div id="homeMyShifts"><div class="task-sub">Loading...</div></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Next 3 Open Shifts</span>
+          <button class="link-btn" onclick="jumpToTab('schedule')">Claim →</button>
+        </h2>
+        <div id="homeOpenShifts"><div class="task-sub">Loading...</div></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Tasks Assigned by Andy</span>
+          <button class="link-btn" onclick="jumpToTab('checklist')">Checklist →</button>
+        </h2>
+        <div id="homeAssignedTasks"><div class="task-sub">Loading...</div></div>
+      </div>
+    </section>
+
     <!-- SCHEDULE TAB -->
-    <section id="tab-schedule" class="tab-content active">
+    <section id="tab-schedule" class="tab-content">
       <div class="filter-row">
         <select id="monthFilter" onchange="renderShifts()">
           <option value="ALL">All Upcoming Dates</option>
@@ -293,23 +348,8 @@
       </div>
     </section>
 
-    <!-- CHECKLIST TAB -->
+    <!-- CHECKLIST TAB (Clean: only shows AM/PM list if working today or Admin/Dev) -->
     <section id="tab-checklist" class="tab-content">
-      <!-- Mini Summary Counter Tiles (from stadium render) -->
-      <div class="summary-grid">
-        <div class="summary-tile">
-          <div class="tile-label">✅ AM Checklist</div>
-          <div class="tile-value" id="amCountVal">0 / 0</div>
-          <div class="tile-sub" id="amCountSub">Remaining</div>
-        </div>
-        <div class="summary-tile">
-          <div class="tile-label">📋 Assigned Tasks</div>
-          <div class="tile-value" id="openTasksVal">0 Open</div>
-          <div class="tile-sub" id="openTasksSub">Up to date</div>
-        </div>
-      </div>
-
-      <!-- Admin Assign Task Panel -->
       <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
         <h2>Assign Task</h2>
         <div class="form-group">
@@ -339,20 +379,27 @@
         <div id="assignedTasksContainer"></div>
       </div>
 
-      <div class="card">
-        <h2>AM Shift Checklist</h2>
-        <div id="amChecklistContainer"></div>
+      <div id="shiftChecklistWrapper">
+        <div id="amChecklistCard" class="card">
+          <h2>AM Shift Checklist</h2>
+          <div id="amChecklistContainer"></div>
+        </div>
+
+        <div id="pmChecklistCard" class="card">
+          <h2>PM Shift Checklist</h2>
+          <div id="pmChecklistContainer"></div>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>PM Shift Checklist</h2>
-        <div id="pmChecklistContainer"></div>
+      <div id="offShiftNotice" class="card" style="display:none; text-align:center; padding:20px;">
+        <div style="font-size:26px; margin-bottom:6px;">🏖️</div>
+        <strong style="color:var(--green);">No On-Shift Checklist Today</strong>
+        <p class="task-sub" style="margin-top:4px;">Daily AM/PM checklists only appear when you're scheduled to work today.</p>
       </div>
     </section>
 
     <!-- ANALYTICS TAB -->
     <section id="tab-analytics" class="tab-content">
-      <!-- Live Donut Ring Utilization Card (from stadium render) -->
       <div class="donut-card">
         <div class="donut-ring" id="liveDonutRing" style="--pct: 0%;">
           <div class="donut-hole" id="liveDonutText">--%</div>
@@ -483,10 +530,11 @@
   </div>
 
   <nav class="bottom-nav">
-    <button class="active" onclick="switchTab('schedule', this)"><span>📅</span>Schedule</button>
-    <button onclick="switchTab('checklist', this)"><span>✅</span>Checklist</button>
-    <button onclick="switchTab('analytics', this)"><span>📊</span>Analytics</button>
-    <button onclick="switchTab('resources', this)"><span>📘</span>Resources</button>
+    <button class="active" data-tab="home" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
+    <button data-tab="schedule" onclick="switchTab('schedule', this)"><span>📅</span>Schedule</button>
+    <button data-tab="checklist" onclick="switchTab('checklist', this)"><span>✅</span>Checklist</button>
+    <button data-tab="analytics" onclick="switchTab('analytics', this)"><span>📊</span>Analytics</button>
+    <button data-tab="resources" onclick="switchTab('resources', this)"><span>📘</span>Resources</button>
   </nav>
 
   <script src="app.js"></script>
