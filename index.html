@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CourtDesk" />
   <title>CourtDesk — Edgemoor Pro Shop</title>
 
-  <!-- Embedded SVG App Icon for iPhone Home Screen & Browser Tab -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23064e3b'/%3E%3Crect x='28' y='34' width='124' height='112' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='28' y1='90' x2='152' y2='90' stroke='%23ffffff' stroke-width='5'/%3E%3Cline x1='90' y1='34' x2='90' y2='146' stroke='%23ffffff' stroke-width='4' stroke-dasharray='6 4'/%3E%3Ccircle cx='126' cy='58' r='16' fill='%23bef264' stroke='%23064e3b' stroke-width='3'/%3E%3C/svg%3E" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23064e3b'/%3E%3Crect x='28' y='34' width='124' height='112' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='28' y1='90' x2='152' y2='90' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='126' cy='58' r='16' fill='%23bef264'/%3E%3C/svg%3E" />
+  <!-- iOS requires a real PNG apple-touch-icon (populated by JS below so no extra file upload is needed) -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
 
   <style>
     :root {
@@ -36,12 +35,12 @@
       overscroll-behavior-y: none;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-bottom: 76px;
     }
     header {
       background: var(--green);
       color: #fff;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -52,7 +51,9 @@
     header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .header-actions { display: flex; gap: 8px; }
     .btn-sm { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 7px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .user-bar { background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .user-bar { background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; flex-wrap: wrap; }
+    .dev-bar { background: #1f2937; color: #f9fafb; padding: 8px 16px; font-size: 12px; display: none; align-items: center; justify-content: space-between; gap: 8px; }
+    .dev-bar select { padding: 4px 8px; border-radius: 6px; border: none; font-size: 13px; }
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -96,7 +97,7 @@
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
-    /* Bigger, iPhone Home-Bar-Safe Bottom Navigation */
+    /* Tight, flush bottom nav sitting cleanly above the iPhone home bar */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -105,15 +106,14 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: flex;
-      padding-top: 6px;
-      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      padding: 4px 0 8px;
       z-index: 20;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
     }
     nav.bottom-nav button {
       flex: 1;
-      min-height: 58px;
-      padding: 8px 4px;
+      height: 54px;
+      padding: 6px 4px;
       background: none;
       border: none;
       font-size: 12px;
@@ -124,12 +124,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
     }
-    nav.bottom-nav button span { font-size: 22px; line-height: 1; }
-    nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -6px; }
+    nav.bottom-nav button span { font-size: 21px; line-height: 1; }
+    nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -4px; }
 
-    /* First-time Sign-In Lock Screen Modal */
     #loginModal {
       display: none;
       position: fixed;
@@ -162,10 +161,16 @@
   <div id="loginModal">
     <div class="modal-card">
       <h2>Welcome to CourtDesk</h2>
-      <p>Select your name once to lock this device to your profile. (Admins can use their personal link.)</p>
+      <p>Select your name once to lock this device to your profile.</p>
       <select id="initialUserSelect"></select>
       <button class="btn" style="width:100%;" onclick="lockUserIdentity()">Continue</button>
     </div>
+  </div>
+
+  <!-- Hidden Dev/Preview Bar (Only visible when opened with ?dev=1) -->
+  <div id="devBar" class="dev-bar">
+    <span><strong>DEV PREVIEW:</strong> Viewing as</span>
+    <select id="devPreviewSelect" onchange="onDevPreviewChange()"></select>
   </div>
 
   <header>
@@ -177,7 +182,7 @@
   </header>
 
   <div class="user-bar">
-    <div ondblclick="unlockDeviceForAdmin()">
+    <div>
       <strong>Signed in as:</strong> <span id="lockedUserName">Loading...</span>
     </div>
     <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">ADMIN</span>
@@ -206,7 +211,7 @@
     <!-- CHECKLIST TAB -->
     <section id="tab-checklist" class="tab-content">
       <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
-        <h2>Assign Task (Admin)</h2>
+        <h2>Assign Task</h2>
         <div class="form-group">
           <label>Assign To</label>
           <select id="assignToSelect"></select>
