@@ -2,250 +2,279 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Edgemoor Pro Shop</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
-      -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    :root {
+      --green: #064e3b;
+      --green-light: #047857;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --amber: #fef3c7;
+      --amber-text: #92400e;
     }
-    .nav-btn { transition: all 0.15s ease; }
-    .nav-active { color: #065f46; background-color: #ecfdf5; border-top: 3px solid #059669; }
-    .nav-inactive { color: #64748b; border-top: 3px solid transparent; }
-    button:disabled { cursor: not-allowed; opacity: 0.9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: var(--green); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 18px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-sm { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .user-bar { background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .user-bar select { padding: 6px 8px; border-radius: 6px; border: 1px solid #6ee7b7; background: #fff; font-size: 13px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .card h2 { font-size: 16px; margin-bottom: 10px; color: var(--green); }
+    .card h3 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-row select, .filter-row input { flex: 1; min-width: 140px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .shift-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-left: 4px solid var(--green); }
+    .shift-card.open { border-left-color: #d97706; background: #fffbeb; }
+    .shift-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-right: 4px; }
+    .badge-am { background: #dbeafe; color: #1e40af; }
+    .badge-pm { background: #ede9fe; color: #5b21b6; }
+    .badge-open { background: var(--amber); color: var(--amber-text); }
+    .btn { background: var(--green); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); }
+    .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .task-row:last-child { border-bottom: none; }
+    .task-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .task-label { font-size: 14px; line-height: 1.35; }
+    .task-label.done { text-decoration: line-through; color: var(--muted); }
+    .task-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .admin-panel { background: #f0fdf4; border: 1px solid #86efac; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .range-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+    .range-row { display: flex; align-items: center; gap: 6px; }
+    .range-row input[type="time"] { flex: 1; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 6px; padding: 7px 10px; font-weight: 700; cursor: pointer; }
+    .resource-list { padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #374151; }
+    .resource-list li { margin-bottom: 5px; }
+    .rule-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .rule-box { padding: 10px; border-radius: 8px; background: #f9fafb; border: 1px solid var(--border); }
+    .rule-box.do { border-left: 4px solid #16a34a; }
+    .rule-box.dont { border-left: 4px solid #dc2626; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 20; }
+    nav.bottom-nav button { flex: 1; padding: 10px 4px; background: none; border: none; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    nav.bottom-nav button.active { color: var(--green); border-top: 2px solid var(--green); }
+    #statusBanner { display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-weight: 600; }
+    .banner-ok { background: #dcfce7; color: #166534; }
+    .banner-err { background: #fee2e2; color: #991b1b; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 pb-28">
+<body>
+  <header>
+    <h1>Edgemoor Pro Shop</h1>
+    <div class="header-actions">
+      <button class="btn-sm" onclick="testAlert()">Test Alert</button>
+      <button class="btn-sm" onclick="loadData()">Sync Now</button>
+    </div>
+  </header>
 
-  <!-- LOADING SPLASH -->
-  <div id="loadingView" class="min-h-screen flex flex-col items-center justify-center p-6 text-center space-y-3">
-    <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-white flex items-center justify-center font-extrabold text-xl shadow">E</div>
-    <div class="text-sm font-bold text-slate-800">Connecting to Edgemoor Pro Shop...</div>
-    <div class="text-xs text-slate-500">Syncing live schedule & shifts</div>
+  <div class="user-bar">
+    <div>
+      <strong>Signed in as:</strong>
+      <select id="userSelect" onchange="onUserChange()"></select>
+    </div>
+    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;">ADMIN</span>
   </div>
 
-  <!-- FIRST-TIME DEVICE SETUP -->
-  <div id="onboardingView" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
-      <div class="bg-emerald-950 text-white px-6 py-5">
-        <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Edgemoor Pro Shop</div>
-        <h1 class="text-xl font-extrabold mt-0.5">Set Up Your Phone</h1>
-        <p class="text-xs text-emerald-200 mt-1">Select your name once to personalize your schedule, shifts, and activity log.</p>
+  <div class="container">
+    <div id="statusBanner"></div>
+
+    <!-- SCHEDULE TAB -->
+    <section id="tab-schedule" class="tab-content active">
+      <div class="filter-row">
+        <select id="monthFilter" onchange="renderShifts()">
+          <option value="ALL">All Upcoming Dates</option>
+        </select>
+        <select id="shiftFilter" onchange="renderShifts()">
+          <option value="ALL">All Shifts</option>
+          <option value="MINE">My Shifts</option>
+          <option value="OPEN">Open / Needs Cover</option>
+        </select>
       </div>
-      <div class="p-6 space-y-4">
-        <select id="onboardUserSelect" class="w-full text-base font-bold border-2 border-slate-300 rounded-xl px-3.5 py-3 bg-white"></select>
-        <button onclick="completeOnboarding()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base py-4 rounded-2xl shadow-md">
-          Continue to My Dashboard
-        </button>
+      <div id="shiftsContainer">
+        <div class="card">Loading shifts...</div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- DIRECT CLAIM LANDING VIEW (FROM EMAIL / PUSH LINK) -->
-  <div id="claimLandingView" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
-      <div class="bg-emerald-950 text-white px-6 py-5">
-        <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Edgemoor Pro Shop</div>
-        <h1 id="claimHeaderTitle" class="text-xl font-extrabold mt-0.5">Shift Status</h1>
-        <p id="claimHeaderTime" class="text-sm text-emerald-200"></p>
-      </div>
-      <div id="claimStatusBody" class="p-6 space-y-5"></div>
-    </div>
-  </div>
-
-  <!-- MAIN 4-TAB APP VIEW -->
-  <div id="mainAppView" class="hidden">
-    <header class="bg-emerald-950 text-white px-4 py-3.5 sticky top-0 z-20 shadow-md">
-      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-        <div>
-          <h1 class="font-bold text-base tracking-tight leading-tight">Edgemoor Pro Shop</h1>
-          <p id="headerStatus" class="text-[11px] text-emerald-300">Signed in</p>
+    <!-- CHECKLIST TAB -->
+    <section id="tab-checklist" class="tab-content">
+      <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
+        <h2>Assign Task (Admin)</h2>
+        <div class="form-group">
+          <label>Assign To</label>
+          <select id="assignToSelect"></select>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="testAlertBtn" onclick="triggerTestAlert(this)" class="hidden bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-emerald-700">
-            Test Alert
-          </button>
-          <span id="userBadge" class="bg-emerald-900 text-emerald-100 border border-emerald-700 text-xs font-bold px-3 py-1.5 rounded-full">
-            Staff
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <div id="toastBanner" class="hidden max-w-lg mx-auto px-4 pt-3">
-      <div class="bg-emerald-900 text-white text-xs font-medium rounded-xl px-4 py-3 shadow flex items-center justify-between">
-        <span id="toastText">Syncing...</span>
-      </div>
-    </div>
-
-    <main class="max-w-lg mx-auto px-4 pt-4 space-y-5">
-
-      <!-- TAB 1: MY SHIFTS -->
-      <section id="tab-shifts" class="space-y-5">
-        <div class="bg-gradient-to-br from-emerald-900 to-emerald-800 text-white rounded-2xl p-4 shadow-md space-y-3">
-          <div class="flex items-center justify-between">
-            <span id="welcomeLabel" class="text-xs font-bold uppercase tracking-wider text-emerald-200">Overview</span>
-            <button onclick="refreshAll()" class="text-xs text-emerald-200 underline">Sync Now</button>
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div id="statMyShifts" class="text-xl font-extrabold">0</div>
-              <div class="text-[11px] text-emerald-200">My Shifts</div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div id="statOpenShifts" class="text-xl font-extrabold text-amber-300">0</div>
-              <div class="text-[11px] text-emerald-200">Need Cover</div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-2.5">
-              <div id="statChecklist" class="text-xl font-extrabold">0/8</div>
-              <div class="text-[11px] text-emerald-200">Tasks Done</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1. MY NEXT 3 UPCOMING SHIFTS -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">My Next 3 Upcoming Shifts</h2>
-            <span class="text-[11px] font-semibold text-slate-400">Up Next</span>
-          </div>
-          <div id="nextThreeShiftsList" class="space-y-2.5"></div>
-        </div>
-
-        <!-- 2. NEEDED COVERAGE -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Needed Coverage (1-Tap Claim)</h2>
-            <span id="openCountBadge" class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Open</span>
-          </div>
-          <div id="openShiftsList" class="space-y-2.5"></div>
-        </div>
-
-        <!-- 3. MY FULL UPCOMING SCHEDULE -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">My Full Upcoming Schedule</h2>
-            <span id="myTotalBadge" class="text-xs font-semibold text-slate-500">0 total</span>
-          </div>
-          <div id="myFullScheduleList" class="space-y-2"></div>
-        </div>
-      </section>
-
-      <!-- TAB 2: SHIFT CHECKLIST -->
-      <section id="tab-checklist" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-          <div>
-            <h2 class="font-bold text-base text-slate-900">Daily Shop Checklist</h2>
-            <p class="text-xs text-slate-500">Live synced across AM & PM staff</p>
-          </div>
-          <span id="checklistProgressBadge" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">0 / 8</span>
-        </div>
-        <div id="checklistContainer" class="space-y-3"></div>
-      </section>
-
-      <!-- TAB 3: COURT ANALYTICS -->
-      <section id="tab-analytics" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
-          <div>
-            <h2 class="font-bold text-base text-slate-900">End-of-Day Court Analytics</h2>
-            <p id="analyticsLoggerTag" class="text-xs text-slate-500">Submitting to Court_Analytics tab</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div class="col-span-2">
-              <label class="font-bold text-slate-700 block mb-1">Date</label>
-              <input id="anDate" type="date" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">0 Courts Avail (Full)</label>
-              <input id="anRange0" type="text" placeholder="e.g. 9:00-11:30" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">2+ Courts Avail</label>
-              <input id="anRange2" type="text" placeholder="e.g. 11:30-1:00" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">4+ Courts Avail</label>
-              <input id="anRange4" type="text" placeholder="e.g. 1:00-3:30" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">6+ Courts Avail</label>
-              <input id="anRange6" type="text" placeholder="e.g. 7:30-8:30" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Total Hours Available</label>
-              <input id="anAvail" type="number" step="0.5" placeholder="e.g. 84" oninput="calcUtil()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">Total Hours Used</label>
-              <input id="anUsed" type="number" step="0.5" placeholder="e.g. 62" oninput="calcUtil()" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-            <div class="col-span-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-              <span class="text-xs font-semibold text-emerald-900">Calculated Utilization Rate:</span>
-              <span id="utilPreview" class="text-base font-extrabold text-emerald-700">0%</span>
-            </div>
-            <div class="col-span-2">
-              <label class="font-bold text-slate-700 block mb-1">Weather & Court Notes</label>
-              <input id="anNotes" type="text" placeholder="e.g. Rain delay 2-4pm, Courts 1-2 watered" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2.5" />
-            </div>
-          </div>
-
-          <button id="saveAnalyticsBtn" onclick="submitAnalytics(this)" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3.5 rounded-xl shadow-sm transition-colors">
-            Save Court Report to Google Sheet
-          </button>
-
-          <div id="analyticsConfirmBox" class="hidden bg-emerald-50 border border-emerald-400 text-emerald-900 rounded-xl p-3 text-xs font-semibold text-center">
-            ✓ Court report confirmed and saved to Pro Shop 2026!
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: FULL MASTER SCHEDULE -->
-      <section id="tab-schedule" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between">
-          <h2 class="font-bold text-sm text-slate-900">Master Pro Shop Schedule</h2>
-          <select id="monthFilter" onchange="renderScheduleTab()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
-            <option value="ALL">All Season (Apr-Nov)</option>
-            <option value="2026-04">April 2026</option>
-            <option value="2026-05">May 2026</option>
-            <option value="2026-06">June 2026</option>
-            <option value="2026-07">July 2026</option>
-            <option value="2026-08">August 2026</option>
-            <option value="2026-09">September 2026</option>
-            <option value="2026-10">October 2026</option>
+        <div class="form-group">
+          <label>When</label>
+          <select id="assignShiftType">
+            <option value="On-Shift">On-Shift</option>
+            <option value="Off-Shift">Off-Shift</option>
           </select>
         </div>
-        <div id="fullScheduleList" class="space-y-2"></div>
-      </section>
-
-    </main>
-
-    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-30">
-      <div class="max-w-lg mx-auto grid grid-cols-4 h-[76px]">
-        <button onclick="switchTab('shifts')" id="nav-shifts" class="nav-btn nav-active flex flex-col items-center justify-center gap-1 px-1">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span class="text-[11px] font-bold leading-tight">My Shifts</span>
-        </button>
-        <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn nav-inactive flex flex-col items-center justify-center gap-1 px-1">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-          <span class="text-[11px] font-bold leading-tight">Checklist</span>
-        </button>
-        <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn nav-inactive flex flex-col items-center justify-center gap-1 px-1">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          <span class="text-[11px] font-bold leading-tight">Analytics</span>
-        </button>
-        <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn nav-inactive flex flex-col items-center justify-center gap-1 px-1">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span class="text-[11px] font-bold leading-tight">Schedule</span>
-        </button>
+        <div class="form-group">
+          <label>Task Description</label>
+          <input type="text" id="assignTaskLabel" placeholder="e.g., Organize Wilson grip display" />
+        </div>
+        <div class="form-group">
+          <label>Due Date / Note (Optional)</label>
+          <input type="text" id="assignDueDate" placeholder="e.g., Friday or Next Shift" />
+        </div>
+        <button class="btn" onclick="submitAssignedTask()">+ Add Task to Agenda</button>
       </div>
-    </nav>
+
+      <div class="card">
+        <h2>Assigned Tasks</h2>
+        <div id="assignedTasksContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>AM Shift Checklist</h2>
+        <div id="amChecklistContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>PM Shift Checklist</h2>
+        <div id="pmChecklistContainer"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS TAB -->
+    <section id="tab-analytics" class="tab-content">
+      <div class="card">
+        <h2>End-of-Day Court Analytics</h2>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="analyticsDate" />
+        </div>
+
+        <div class="form-group">
+          <label>0 Courts Available (Full)</label>
+          <div id="range0List" class="range-list"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range0List')">+ Add Range</button>
+        </div>
+
+        <div class="form-group">
+          <label>2+ Courts Available</label>
+          <div id="range2List" class="range-list"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range2List')">+ Add Range</button>
+        </div>
+
+        <div class="form-group">
+          <label>4+ Courts Available</label>
+          <div id="range4List" class="range-list"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range4List')">+ Add Range</button>
+        </div>
+
+        <div class="form-group">
+          <label>6+ Courts Available</label>
+          <div id="range6List" class="range-list"></div>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range6List')">+ Add Range</button>
+        </div>
+
+        <div class="filter-row">
+          <div class="form-group" style="flex:1;">
+            <label>Total Court Hours Available</label>
+            <input type="number" step="0.25" id="hoursAvail" placeholder="e.g., 84" />
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Total Court Hours Used</label>
+            <input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Weather & Notes</label>
+          <textarea id="analyticsNotes" rows="2" placeholder="Rain delay, tournament, etc."></textarea>
+        </div>
+
+        <button class="btn" style="width:100%;" onclick="submitAnalytics()">Log Court Report</button>
+      </div>
+    </section>
+
+    <!-- RESOURCES TAB -->
+    <section id="tab-resources" class="tab-content">
+      <div class="card">
+        <h2>Match Day Procedures (April 2026)</h2>
+        <h3>1. Before the Match — Setup</h3>
+        <ul class="resource-list">
+          <li>Place the appropriate welcome sign at the top of the locker room stairs to greet the visiting team.</li>
+          <li>Retrieve warm-up balls from the tennis pros on <strong>Courts 7 and 8</strong>. For ladies matches, place practice balls just outside Court 3. <em>(Seniors do not require warm-up balls.)</em></li>
+          <li>Pull one can of <strong>Wilson Championship</strong> balls per court in use and clearly number each can (keep extra cans for tiebreakers).</li>
+          <li>Ball numbering: <strong>Seniors:</strong> 1, 2, 3 &nbsp;|&nbsp; <strong>Ladies:</strong> 1, 2, 3, 4, 1.</li>
+        </ul>
+
+        <h3>2. During the Match — Pro Shop Conduct</h3>
+        <ul class="resource-list">
+          <li>Remain in or near the pro shop as much as possible; avoid unnecessary court traffic.</li>
+          <li>Distribute tiebreaker balls upon request and keep noise levels low.</li>
+          <li>Record court completion times as each match finishes on the court sheet.</li>
+        </ul>
+
+        <h3>3. Tracking Court Completion</h3>
+        <ul class="resource-list">
+          <li>Record the court number and completion time on the court sheet as each match finishes.</li>
+          <li>Note any tiebreakers and additional cans used.</li>
+          <li>Transfer court sheet data to the spreadsheet after the match.</li>
+        </ul>
+
+        <h3>4. After the Match — Billing (Authorized Staff Only)</h3>
+        <ul class="resource-list">
+          <li>Tally total cans used (including tiebreakers).</li>
+          <li>Post all charges to the <strong>Edgemoor Club</strong> account in Jonas Encore with member/account, date, and clear description.</li>
+          <li>Update the spreadsheet with the final ball count.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Court Sheet Quick Rules</h2>
+        <div class="rule-grid">
+          <div class="rule-box do">
+            <h3 style="margin-top:0; color:#15803d;">DO</h3>
+            <ul class="resource-list">
+              <li><strong>Time limits:</strong> Singles = 1 hour &nbsp;|&nbsp; Doubles (4 ppl) = 1.5 hours.</li>
+              <li>Use the arrow to indicate time clearly &amp; neatly.</li>
+              <li>At least 2 players must be physically present before assigning a court (arriving 5–10 min early max).</li>
+              <li>Confirm all players are members before assigning a court.</li>
+              <li><strong>Guests:</strong> Mark as <strong>G</strong> (Guest) or <strong>HG</strong> (House Guest), add full names to both sheets (3 required spots).</li>
+              <li>Check court availability physically before assigning (do not rely only on the sheet).</li>
+              <li><strong>Before noon on weekends/holidays:</strong> Guests need at least 2 members; juniors need at least 1 adult present.</li>
+              <li><strong>Priority rules:</strong> Adults generally have priority over juniors; label all juniors as <strong>"Jr"</strong>.</li>
+            </ul>
+          </div>
+          <div class="rule-box dont">
+            <h3 style="margin-top:0; color:#b91c1c;">DON'T</h3>
+            <ul class="resource-list">
+              <li>Do not sign players in more than 5–10 minutes early (never 30–60 minutes early).</li>
+              <li>Do not allow members to leave the area while waiting for a court.</li>
+              <li>Do not leave the shop unattended.</li>
+              <li>No food allowed in the shop.</li>
+              <li>Do not assign a court that is currently in use.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('schedule', this)"><span>📅</span>Schedule</button>
+    <button onclick="switchTab('checklist', this)"><span>✅</span>Checklist</button>
+    <button onclick="switchTab('analytics', this)"><span>📊</span>Analytics</button>
+    <button onclick="switchTab('resources', this)"><span>📘</span>Resources</button>
+  </nav>
+
+  <script src="app.js"></script>
 </body>
 </html>
