@@ -1,4 +1,4 @@
-const API_URL = 'PASTE_YOUR_EXISTING_EXEC_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLmlYNm8HZjCKtrMQfdiuQwj2KDZNsfkxBYyYhk3kQgmbqGR/exec';
 
 let state = {
   staff: [],
