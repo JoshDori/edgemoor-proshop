@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Edgemoor Pro Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CourtDesk" />
+  <title>CourtDesk — Edgemoor Pro Shop</title>
+
+  <!-- Embedded SVG App Icon for iPhone Home Screen & Browser Tab -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23064e3b'/%3E%3Crect x='28' y='34' width='124' height='112' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='28' y1='90' x2='152' y2='90' stroke='%23ffffff' stroke-width='5'/%3E%3Cline x1='90' y1='34' x2='90' y2='146' stroke='%23ffffff' stroke-width='4' stroke-dasharray='6 4'/%3E%3Ccircle cx='126' cy='58' r='16' fill='%23bef264' stroke='%23064e3b' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23064e3b'/%3E%3Crect x='28' y='34' width='124' height='112' rx='8' fill='none' stroke='%23ffffff' stroke-width='6'/%3E%3Cline x1='28' y1='90' x2='152' y2='90' stroke='%23ffffff' stroke-width='5'/%3E%3Ccircle cx='126' cy='58' r='16' fill='%23bef264'/%3E%3C/svg%3E" />
+
   <style>
     :root {
       --green: #064e3b;
@@ -16,22 +24,43 @@
       --amber: #fef3c7;
       --amber-text: #92400e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    header { background: var(--green); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-    header h1 { font-size: 18px; font-weight: 700; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+    header {
+      background: var(--green);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .header-actions { display: flex; gap: 8px; }
-    .btn-sm { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-sm { background: rgba(255,255,255,0.18); color: #fff; border: none; padding: 7px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .user-bar { background: #ecfdf5; border-bottom: 1px solid #a7f3d0; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
-    .user-bar select { padding: 6px 8px; border-radius: 6px; border: 1px solid #6ee7b7; background: #fff; font-size: 13px; }
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
     .card h2 { font-size: 16px; margin-bottom: 10px; color: var(--green); }
     .card h3 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
     .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .filter-row select, .filter-row input { flex: 1; min-width: 140px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .filter-row select, .filter-row input { flex: 1; min-width: 140px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
     .shift-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-left: 4px solid var(--green); }
     .shift-card.open { border-left-color: #d97706; background: #fffbeb; }
     .shift-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
@@ -39,53 +68,119 @@
     .badge-am { background: #dbeafe; color: #1e40af; }
     .badge-pm { background: #ede9fe; color: #5b21b6; }
     .badge-open { background: var(--amber); color: var(--amber-text); }
-    .btn { background: var(--green); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn { background: var(--green); color: #fff; border: none; padding: 11px 14px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-success { background: #16a34a; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); }
-    .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .task-row:last-child { border-bottom: none; }
-    .task-row input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
-    .task-label { font-size: 14px; line-height: 1.35; }
+    .task-row input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .task-label { font-size: 15px; line-height: 1.35; }
     .task-label.done { text-decoration: line-through; color: var(--muted); }
     .task-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .admin-panel { background: #f0fdf4; border: 1px solid #86efac; }
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; background: #fff; }
     .range-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
     .range-row { display: flex; align-items: center; gap: 6px; }
-    .range-row input[type="time"] { flex: 1; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; }
-    .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 6px; padding: 7px 10px; font-weight: 700; cursor: pointer; }
+    .range-row input[type="time"] { flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
+    .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
+    .util-preview { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .util-preview strong { font-size: 22px; color: var(--green); }
     .resource-list { padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #374151; }
     .resource-list li { margin-bottom: 5px; }
     .rule-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .rule-box { padding: 10px; border-radius: 8px; background: #f9fafb; border: 1px solid var(--border); }
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
-    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 20; }
-    nav.bottom-nav button { flex: 1; padding: 10px 4px; background: none; border: none; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    nav.bottom-nav button.active { color: var(--green); border-top: 2px solid var(--green); }
+
+    /* Bigger, iPhone Home-Bar-Safe Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-top: 6px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 20;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    nav.bottom-nav button {
+      flex: 1;
+      min-height: 58px;
+      padding: 8px 4px;
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    nav.bottom-nav button span { font-size: 22px; line-height: 1; }
+    nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -6px; }
+
+    /* First-time Sign-In Lock Screen Modal */
+    #loginModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 78, 59, 0.94);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #loginModal .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    #loginModal h2 { color: var(--green); margin-bottom: 6px; }
+    #loginModal p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    #loginModal select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; }
+
     #statusBanner { display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; font-weight: 600; }
     .banner-ok { background: #dcfce7; color: #166534; }
     .banner-err { background: #fee2e2; color: #991b1b; }
   </style>
 </head>
 <body>
+  <!-- First-Time Device Identity Lock Modal -->
+  <div id="loginModal">
+    <div class="modal-card">
+      <h2>Welcome to CourtDesk</h2>
+      <p>Select your name once to lock this device to your profile. (Admins can use their personal link.)</p>
+      <select id="initialUserSelect"></select>
+      <button class="btn" style="width:100%;" onclick="lockUserIdentity()">Continue</button>
+    </div>
+  </div>
+
   <header>
-    <h1>Edgemoor Pro Shop</h1>
+    <h1>🎾 CourtDesk</h1>
     <div class="header-actions">
       <button class="btn-sm" onclick="testAlert()">Test Alert</button>
-      <button class="btn-sm" onclick="loadData()">Sync Now</button>
+      <button class="btn-sm" onclick="loadData()">Sync</button>
     </div>
   </header>
 
   <div class="user-bar">
-    <div>
-      <strong>Signed in as:</strong>
-      <select id="userSelect" onchange="onUserChange()"></select>
+    <div ondblclick="unlockDeviceForAdmin()">
+      <strong>Signed in as:</strong> <span id="lockedUserName">Loading...</span>
     </div>
-    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:700;">ADMIN</span>
+    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">ADMIN</span>
   </div>
 
   <div class="container">
@@ -125,13 +220,13 @@
         </div>
         <div class="form-group">
           <label>Task Description</label>
-          <input type="text" id="assignTaskLabel" placeholder="e.g., Organize Wilson grip display" />
+          <input type="text" id="assignTaskLabel" placeholder="e.g., Send August availabilities by Sunday" />
         </div>
         <div class="form-group">
           <label>Due Date / Note (Optional)</label>
-          <input type="text" id="assignDueDate" placeholder="e.g., Friday or Next Shift" />
+          <input type="text" id="assignDueDate" placeholder="e.g., Sunday" />
         </div>
-        <button class="btn" onclick="submitAssignedTask()">+ Add Task to Agenda</button>
+        <button id="assignTaskBtn" class="btn" style="width:100%;" onclick="submitAssignedTask()">+ Add Task to Agenda</button>
       </div>
 
       <div class="card">
@@ -185,13 +280,18 @@
 
         <div class="filter-row">
           <div class="form-group" style="flex:1;">
-            <label>Total Court Hours Available</label>
-            <input type="number" step="0.25" id="hoursAvail" placeholder="e.g., 84" />
+            <label>Total Hours Available</label>
+            <input type="number" step="0.25" id="hoursAvail" placeholder="e.g., 84" oninput="updateLiveUtilization()" />
           </div>
           <div class="form-group" style="flex:1;">
-            <label>Total Court Hours Used</label>
-            <input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" />
+            <label>Total Hours Used</label>
+            <input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" oninput="updateLiveUtilization()" />
           </div>
+        </div>
+
+        <div class="util-preview">
+          <span>Calculated Court Utilization:</span>
+          <strong id="liveUtilPct">--%</strong>
         </div>
 
         <div class="form-group">
@@ -199,7 +299,7 @@
           <textarea id="analyticsNotes" rows="2" placeholder="Rain delay, tournament, etc."></textarea>
         </div>
 
-        <button class="btn" style="width:100%;" onclick="submitAnalytics()">Log Court Report</button>
+        <button id="submitAnalyticsBtn" class="btn" style="width:100%;" onclick="submitAnalytics()">Log Court Report</button>
       </div>
     </section>
 
