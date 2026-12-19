@@ -287,6 +287,15 @@ function renderChecklist() {
   const am = state.checklist.filter(t => t.phase === 'AM Shift');
   const pm = state.checklist.filter(t => t.phase === 'PM Shift');
 
+  // Update AM Checklist mini counter tile
+  const amDone = am.filter(t => t.done).length;
+  const amVal = document.getElementById('amCountVal');
+  const amSub = document.getElementById('amCountSub');
+  if (amVal && amSub) {
+    amVal.textContent = `${amDone} / ${am.length}`;
+    amSub.textContent = (am.length > 0 && amDone === am.length) ? 'All done!' : `${am.length - amDone} remaining`;
+  }
+
   const renderList = (items) => items.length === 0
     ? '<div class="task-sub">No tasks loaded. Tap Sync.</div>'
     : items.map(t => `
@@ -317,10 +326,18 @@ function renderAssignedTasks() {
   const container = document.getElementById('assignedTasksContainer');
   const isAdmin = state.adminUsers.includes(state.currentUser);
   const visible = state.assignedTasks.filter(t => {
-    if (t.done) return false; // Hide completed tasks from app
+    if (t.done) return false;
     if (isAdmin || IS_DEV_MODE) return true;
     return t.assignedTo === state.currentUser || !t.assignedTo;
   });
+
+  // Update Open Assigned Tasks mini counter tile
+  const openVal = document.getElementById('openTasksVal');
+  const openSub = document.getElementById('openTasksSub');
+  if (openVal && openSub) {
+    openVal.textContent = `${visible.length} Open`;
+    openSub.textContent = visible.length === 0 ? 'All caught up!' : (isAdmin || IS_DEV_MODE ? 'Across team' : 'On your list');
+  }
 
   if (visible.length === 0) {
     container.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
@@ -430,11 +447,24 @@ function collectRanges(containerId) {
 function updateLiveUtilization() {
   const avail = parseFloat(document.getElementById('hoursAvail').value);
   const used = parseFloat(document.getElementById('hoursUsed').value);
-  const el = document.getElementById('liveUtilPct');
+  const ring = document.getElementById('liveDonutRing');
+  const ringText = document.getElementById('liveDonutText');
+  const headline = document.getElementById('liveUtilHeadline');
+  const pillAvail = document.getElementById('pillHoursAvail');
+  const pillUsed = document.getElementById('pillHoursUsed');
+
+  pillAvail.textContent = `Total Hours: ${!isNaN(avail) ? avail : '--'}`;
+  pillUsed.textContent = `Hours Used: ${!isNaN(used) ? used : '--'}`;
+
   if (!isNaN(avail) && avail > 0 && !isNaN(used) && used >= 0) {
-    el.textContent = Math.round((used / avail) * 100) + '%';
+    const pct = Math.min(100, Math.max(0, Math.round((used / avail) * 100)));
+    ring.style.setProperty('--pct', pct + '%');
+    ringText.textContent = pct + '%';
+    headline.textContent = `${pct}% Utilization`;
   } else {
-    el.textContent = '--%';
+    ring.style.setProperty('--pct', '0%');
+    ringText.textContent = '--%';
+    headline.textContent = 'Court Utilization';
   }
 }
 
