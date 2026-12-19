@@ -69,9 +69,9 @@
     .badge-am { background: #dbeafe; color: #1e40af; }
     .badge-pm { background: #ede9fe; color: #5b21b6; }
     .badge-open { background: var(--amber); color: var(--amber-text); }
-    .btn { background: var(--green); color: #fff; border: none; padding: 10px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
-    .btn:disabled { opacity: 0.65; cursor: not-allowed; background: #6b7280; }
-    .btn-success { background: #16a34a; }
+    .btn { background: var(--green); color: #fff; border: none; padding: 10px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s, opacity 0.15s; white-space: nowrap; }
+    .btn:disabled { opacity: 0.72; cursor: not-allowed; background: #6b7280; }
+    .btn-success, .btn-success:disabled { background: #16a34a !important; color: #fff !important; opacity: 1 !important; }
     .btn-warn { background: #d97706; color: #fff; }
     .btn-outline { background: #fff; color: var(--green); border: 1px solid var(--green); }
     .task-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
@@ -89,7 +89,7 @@
     .range-row input[type="time"] { flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
     .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
 
-    /* Home Hero Animated Court Banner */
+    /* Home Hero Banner */
     .hero-banner {
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       color: #fff;
@@ -104,11 +104,26 @@
     }
     .hero-text h2 { color: #fff; font-size: 19px; margin-bottom: 4px; }
     .hero-sub { font-size: 13px; color: #bef264; font-weight: 700; letter-spacing: 0.2px; }
-    .hero-status { display: inline-block; margin-top: 8px; background: rgba(255,255,255,0.16); padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+    .hero-status {
+      display: inline-block;
+      margin-top: 9px;
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.42);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hero-status.on-shift {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #064e3b;
+    }
 
     /* Mini Court SVG Animation (Ball bouncing IN) */
     .mini-court { position: relative; width: 92px; height: 60px; border: 2px solid rgba(255,255,255,0.85); border-radius: 4px; flex-shrink: 0; background: rgba(255,255,255,0.06); overflow: hidden; }
-    .mini-court::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.7); border-left: 1px dashed #fff; }
+    .mini-court::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-left: 1px dashed #fff; }
     .mini-court::after { content: ''; position: absolute; top: 50%; left: 16%; right: 16%; height: 1px; background: rgba(255,255,255,0.55); }
     .bounce-ball-in {
       position: absolute;
@@ -133,7 +148,6 @@
     .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .qa-btn { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--green); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
 
-    /* Compact preview row inside Home cards */
     .mini-shift-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
     .mini-shift-row:last-child { border-bottom: none; }
     .link-btn { background: none; border: none; color: var(--green-light); font-size: 12.5px; font-weight: 700; cursor: pointer; }
@@ -153,7 +167,119 @@
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
-    /* Full-Screen Launch & Outro Animations */
+    /* ==========================================================
+       CUTTING-EDGE FULL-SCREEN LAUNCH ANIMATION
+       (Racket hits Welcome Back -> Ball flies up full-screen court -> Lands at top)
+       ========================================================== */
+    #launchIntro {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: linear-gradient(170deg, #064e3b 0%, #022c22 100%);
+      overflow: hidden;
+      transition: opacity 0.45s ease;
+    }
+    #launchIntro.fade-out { opacity: 0; pointer-events: none; }
+
+    .intro-court-lines {
+      position: absolute;
+      inset: 18px;
+      border: 3px solid rgba(255,255,255,0.65);
+      border-radius: 8px;
+      opacity: 0;
+      animation: drawLines 0.55s ease forwards 0.15s;
+    }
+    .intro-court-lines .intro-net {
+      position: absolute;
+      top: 50%;
+      left: -4px;
+      right: -4px;
+      border-top: 3px dashed rgba(255,255,255,0.9);
+    }
+    .intro-court-lines .intro-service-top {
+      position: absolute;
+      top: 24%;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: rgba(255,255,255,0.5);
+    }
+    .intro-court-lines .intro-service-bot {
+      position: absolute;
+      bottom: 24%;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: rgba(255,255,255,0.5);
+    }
+    .intro-court-lines .intro-center {
+      position: absolute;
+      top: 24%;
+      bottom: 24%;
+      left: 50%;
+      width: 2px;
+      background: rgba(255,255,255,0.5);
+    }
+    @keyframes drawLines {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .intro-welcome-msg {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: #fff;
+      width: 82%;
+      animation: welcomePopOut 0.45s cubic-bezier(0.3, 0, 0.2, 1) forwards 0.95s;
+    }
+    .intro-welcome-msg h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
+    .intro-welcome-msg p { font-size: 15px; color: var(--lime); font-weight: 700; margin-top: 4px; }
+    @keyframes welcomePopOut {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -55%) scale(0.25); }
+    }
+
+    .intro-racket {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      left: -130px;
+      top: 49%;
+      animation: racketSwing 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.55s;
+    }
+    @keyframes racketSwing {
+      0%   { left: -130px; transform: rotate(-45deg); opacity: 0; }
+      40%  { left: 26%; transform: rotate(-8deg); opacity: 1; }
+      65%  { left: 42%; transform: rotate(22deg); opacity: 1; }
+      100% { left: 110%; transform: rotate(55deg); opacity: 0; }
+    }
+
+    .intro-ball {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 2.5px solid #064e3b;
+      box-shadow: 0 0 18px rgba(190, 242, 100, 0.75);
+      left: 50%;
+      top: 54%;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: ballFlyToHero 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.98s;
+    }
+    @keyframes ballFlyToHero {
+      0%   { opacity: 1; top: 54%; transform: translate(-50%, -50%) scale(0.9); }
+      45%  { opacity: 1; top: 28%; transform: translate(-50%, -50%) scale(1.45); }
+      75%  { opacity: 1; top: 15%; transform: translate(-50%, -50%) scale(0.95); }
+      100% { opacity: 0; top: 15%; transform: translate(-50%, -50%) scale(5.5); }
+    }
+
+    /* Outro Overlay ("Headed OUT for the day?") */
     .anim-overlay {
       display: none;
       position: fixed;
@@ -166,9 +292,7 @@
       justify-content: center;
       text-align: center;
       padding: 24px;
-      animation: fadeOverlayIn 0.25s ease;
     }
-    @keyframes fadeOverlayIn { from { opacity: 0; } to { opacity: 1; } }
     .anim-court-lg {
       position: relative;
       width: 220px;
@@ -201,7 +325,6 @@
     .anim-overlay h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
     .anim-overlay p { font-size: 16px; color: var(--lime); font-weight: 700; margin-bottom: 22px; }
 
-    /* Bottom Navigation (5 crisp tabs: Home, Schedule, Checklist, Analytics, Resources) */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -233,7 +356,7 @@
     nav.bottom-nav button span { font-size: 20px; line-height: 1; }
     nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -4px; }
 
-    #loginModal { display: none; position: fixed; inset: 0; background: rgba(6, 78, 59, 0.94); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+    #loginModal { display: none; position: fixed; inset: 0; background: rgba(6, 78, 59, 0.94); z-index: 350; align-items: center; justify-content: center; padding: 20px; }
     #loginModal .modal-card { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; text-align: center; }
     #loginModal h2 { color: var(--green); margin-bottom: 6px; }
     #loginModal p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
@@ -245,7 +368,32 @@
   </style>
 </head>
 <body>
-  <!-- End-of-Day Outro Animation ("Headed OUT for the day?") -->
+  <!-- Full-Screen Launch Intro Animation -->
+  <div id="launchIntro">
+    <div class="intro-court-lines">
+      <div class="intro-net"></div>
+      <div class="intro-service-top"></div>
+      <div class="intro-service-bot"></div>
+      <div class="intro-center"></div>
+    </div>
+
+    <div class="intro-welcome-msg">
+      <h2 id="introWelcomeText">Welcome back!</h2>
+      <p>Let's lock in.</p>
+    </div>
+
+    <!-- Clean SVG Tennis Racket -->
+    <svg class="intro-racket" viewBox="0 0 120 120" fill="none">
+      <ellipse cx="72" cy="48" rx="28" ry="36" transform="rotate(28 72 48)" stroke="#ffffff" stroke-width="6" fill="rgba(255,255,255,0.12)" />
+      <line x1="60" y1="24" x2="84" y2="72" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+      <line x1="48" y1="42" x2="94" y2="54" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+      <line x1="56" y1="78" x2="26" y2="114" stroke="#bef264" stroke-width="10" stroke-linecap="round" />
+    </svg>
+
+    <div class="intro-ball"></div>
+  </div>
+
+  <!-- End-of-Day Outro Animation -->
   <div id="outroOverlay" class="anim-overlay">
     <div class="anim-court-lg">
       <div class="anim-ball-out"></div>
@@ -288,7 +436,7 @@
   <div class="container">
     <div id="statusBanner"></div>
 
-    <!-- HOME TAB (Landing Page) -->
+    <!-- HOME TAB -->
     <section id="tab-home" class="tab-content active">
       <div class="hero-banner">
         <div class="hero-text">
@@ -348,7 +496,7 @@
       </div>
     </section>
 
-    <!-- CHECKLIST TAB (Clean: only shows AM/PM list if working today or Admin/Dev) -->
+    <!-- CHECKLIST TAB -->
     <section id="tab-checklist" class="tab-content">
       <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
         <h2>Assign Task</h2>
