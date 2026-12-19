@@ -2,6 +2,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLml
 
 const params = new URLSearchParams(window.location.search);
 const IS_DEV_MODE = params.get('dev') === '1';
+const COVER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 let state = {
   staff: [],
@@ -66,6 +67,19 @@ function generatePngAppIcon() {
   } catch (e) {}
 }
 
+function isCoverLockedLocally(row, slot) {
+  const ts = Number(localStorage.getItem(`cover_lock_${row}_${slot}`) || 0);
+  return ts > 0 && (Date.now() - ts) < COVER_COOLDOWN_MS;
+}
+
+function setCoverLockLocally(row, slot) {
+  localStorage.setItem(`cover_lock_${row}_${slot}`, String(Date.now()));
+}
+
+function clearCoverLockLocally(row, slot) {
+  localStorage.removeItem(`cover_lock_${row}_${slot}`);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   generatePngAppIcon();
 
@@ -97,6 +111,21 @@ function switchTab(tabName, btnEl) {
   if (btnEl) btnEl.classList.add('active');
 }
 
+function jumpToTab(tabName) {
+  const btn = document.querySelector(`nav.bottom-nav button[data-tab="${tabName}"]`);
+  switchTab(tabName, btn);
+}
+
+function openOutro() {
+  const el = document.getElementById('outroOverlay');
+  if (el) el.style.display = 'flex';
+}
+
+function closeOutro() {
+  const el = document.getElementById('outroOverlay');
+  if (el) el.style.display = 'none';
+}
+
 async function loadData() {
   try {
     const res = await fetch(API_URL);
@@ -109,12 +138,17 @@ async function loadData() {
 
     setupLockedIdentity();
     populateMonthFilter();
-    renderShifts();
-    renderChecklist();
-    renderAssignedTasks();
+    renderAll();
   } catch (err) {
     showBanner('Failed to sync with Google Sheets: ' + err.message, true);
   }
+}
+
+function renderAll() {
+  renderHome();
+  renderShifts();
+  renderChecklist();
+  renderAssignedTasks();
 }
 
 function setupLockedIdentity() {
@@ -161,8 +195,7 @@ function onDevPreviewChange() {
   state.currentUser = document.getElementById('devPreviewSelect').value;
   document.getElementById('lockedUserName').textContent = state.currentUser;
   updateAdminUI();
-  renderShifts();
-  renderAssignedTasks();
+  renderAll();
 }
 
 function lockUserIdentity() {
@@ -173,14 +206,117 @@ function lockUserIdentity() {
   document.getElementById('lockedUserName').textContent = chosen;
   document.getElementById('loginModal').style.display = 'none';
   updateAdminUI();
-  renderShifts();
-  renderAssignedTasks();
+  renderAll();
 }
 
 function updateAdminUI() {
   const isAdmin = state.adminUsers.includes(state.currentUser);
   document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
   document.getElementById('adminTaskPanel').style.display = (isAdmin || IS_DEV_MODE) ? 'block' : 'none';
+}
+
+function getTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isUserOnShiftToday(slotFilter) {
+  const todayStr = getTodayStr();
+  const me = state.currentUser.toLowerCase();
+  if (!me) return false;
+  return state.shifts.some(s => {
+    if (s.dateStr !== todayStr) return false;
+    if (slotFilter && s.slot !== slotFilter) return false;
+    return s.staff.toLowerCase().indexOf(me) !== -1;
+  });
+}
+
+function renderHome() {
+  const firstName = state.currentUser ? state.currentUser.split(' ')[0] : 'there';
+  document.getElementById('welcomeHeadline').textContent = `Welcome back, ${firstName}!`;
+
+  const todayAm = isUserOnShiftToday('AM');
+  const todayPm = isUserOnShiftToday('PM');
+  const pill = document.getElementById('todayShiftPill');
+  if (todayAm && todayPm) {
+    pill.textContent = '📍 You are on AM & PM shift today';
+  } else if (todayAm) {
+    pill.textContent = '📍 You are on AM shift today';
+  } else if (todayPm) {
+    pill.textContent = '📍 You are on PM shift today';
+  } else {
+    pill.textContent = '🏖️ You are off shift today';
+  }
+
+  // Next 3 personal shifts
+  const me = state.currentUser.toLowerCase();
+  const myNext = state.shifts.filter(s => me && s.staff.toLowerCase().indexOf(me) !== -1).slice(0, 3);
+  const myContainer = document.getElementById('homeMyShifts');
+  if (myNext.length === 0) {
+    myContainer.innerHTML = '<div class="task-sub">No upcoming shifts scheduled for you.</div>';
+  } else {
+    myContainer.innerHTML = myNext.map(s => {
+      const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
+      const locked = s.coverSentRecent || isCoverLockedLocally(s.row, s.slot) || s.isOpen;
+      const btn = locked
+        ? `<button class="btn" disabled>Request Sent</button>`
+        : `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
+      return `
+        <div class="mini-shift-row">
+          <div>
+            <div><span class="badge ${slotBadge}">${s.slot}</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div>
+            <div class="shift-meta">${s.time}</div>
+          </div>
+          <div>${btn}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Next 3 open shifts
+  const openNext = state.shifts.filter(s => s.isOpen).slice(0, 3);
+  const openContainer = document.getElementById('homeOpenShifts');
+  if (openNext.length === 0) {
+    openContainer.innerHTML = '<div class="task-sub">All shifts are currently covered!</div>';
+  } else {
+    openContainer.innerHTML = openNext.map(s => {
+      const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
+      return `
+        <div class="mini-shift-row">
+          <div>
+            <div><span class="badge ${slotBadge}">${s.slot}</span><span class="badge badge-open">OPEN</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div>
+            <div class="shift-meta">${s.time}</div>
+          </div>
+          <div><button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}')">Claim</button></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Open assigned tasks
+  const isAdmin = state.adminUsers.includes(state.currentUser);
+  const tasks = state.assignedTasks.filter(t => {
+    if (t.done) return false;
+    if (isAdmin || IS_DEV_MODE) return true;
+    return t.assignedTo === state.currentUser || !t.assignedTo;
+  });
+  const taskContainer = document.getElementById('homeAssignedTasks');
+  if (tasks.length === 0) {
+    taskContainer.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
+  } else {
+    taskContainer.innerHTML = tasks.map(t => `
+      <div class="task-row" id="home-task-row-${t.id}">
+        <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
+        <div>
+          <div class="task-label"><strong>[${t.shiftType}]</strong> ${t.label}</div>
+          <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
+        </div>
+      </div>
+    `).join('');
+  }
 }
 
 function populateMonthFilter() {
@@ -226,14 +362,15 @@ function renderShifts() {
   container.innerHTML = filtered.map(s => {
     const isMine = s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) !== -1;
     const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
+    const coverLocked = s.coverSentRecent || isCoverLockedLocally(s.row, s.slot);
     let actionBtn = '';
 
-    if (isMine && s.coverSentRecent) {
+    if (isMine && (coverLocked || s.isOpen)) {
       actionBtn = `<button class="btn" disabled>Request Sent</button>`;
     } else if (s.isOpen) {
       actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}')">Claim Shift</button>`;
     } else if (isMine) {
-      actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}')">Need Cover</button>`;
+      actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
     }
 
     return `
@@ -261,20 +398,43 @@ async function postAction(payload) {
   return res.json();
 }
 
-async function requestCover(row, slot, currentStaff) {
-  const reason = prompt('Optional note for the team (e.g., running late, conflict):') || '';
-  showBanner('Sending cover alert...');
-  const data = await postAction({ action: 'requestCover', row, slot, currentStaff, reason });
-  if (data.shifts) {
-    state.shifts = data.shifts;
-    renderShifts();
+async function requestCover(row, slot, currentStaff, btnEl) {
+  const reason = prompt('Optional note for the team (e.g., running late, conflict):');
+  if (reason === null) return;
+
+  setCoverLockLocally(row, slot);
+  const shiftObj = state.shifts.find(s => s.row === row && s.slot === slot);
+  if (shiftObj) {
+    shiftObj.coverSentRecent = true;
+    shiftObj.isOpen = true;
   }
-  showBanner(data.msg || 'Request sent!', Boolean(data.cooldown));
+  if (btnEl) {
+    btnEl.textContent = 'Request Sent';
+    btnEl.disabled = true;
+    btnEl.className = 'btn';
+  }
+  showBanner('Sending cover alert...');
+
+  try {
+    const data = await postAction({ action: 'requestCover', row, slot, currentStaff, reason });
+    if (data.shifts) {
+      data.shifts.forEach(s => {
+        if (isCoverLockedLocally(s.row, s.slot)) s.coverSentRecent = true;
+      });
+      state.shifts = data.shifts;
+    }
+    renderHome();
+    renderShifts();
+    showBanner(data.msg || 'Request sent!', Boolean(data.cooldown));
+  } catch (err) {
+    showBanner('Error sending alert: ' + err.message, true);
+  }
 }
 
 async function claimShift(row, slot) {
   showBanner('Claiming shift...');
   const data = await postAction({ action: 'claimShift', row, slot, staffName: state.currentUser });
+  clearCoverLockLocally(row, slot);
   if (data.alreadyClaimed) {
     showBanner('Already claimed by ' + data.claimedBy, true);
   } else {
@@ -282,21 +442,25 @@ async function claimShift(row, slot) {
   }
   if (data.shifts) {
     state.shifts = data.shifts;
-    renderShifts();
+    renderAll();
   }
 }
 
 function renderChecklist() {
+  const isAdmin = state.adminUsers.includes(state.currentUser) || IS_DEV_MODE;
+  const showAm = isAdmin || isUserOnShiftToday('AM');
+  const showPm = isAdmin || isUserOnShiftToday('PM');
+
+  const amCard = document.getElementById('amChecklistCard');
+  const pmCard = document.getElementById('pmChecklistCard');
+  const offNotice = document.getElementById('offShiftNotice');
+
+  amCard.style.display = showAm ? 'block' : 'none';
+  pmCard.style.display = showPm ? 'block' : 'none';
+  offNotice.style.display = (!showAm && !showPm) ? 'block' : 'none';
+
   const am = state.checklist.filter(t => t.phase === 'AM Shift');
   const pm = state.checklist.filter(t => t.phase === 'PM Shift');
-
-  const amDone = am.filter(t => t.done).length;
-  const amVal = document.getElementById('amCountVal');
-  const amSub = document.getElementById('amCountSub');
-  if (amVal && amSub) {
-    amVal.textContent = `${amDone} / ${am.length}`;
-    amSub.textContent = (am.length > 0 && amDone === am.length) ? 'All done!' : `${am.length - amDone} remaining`;
-  }
 
   const renderList = (items) => items.length === 0
     ? '<div class="task-sub">No tasks loaded. Tap Sync.</div>'
@@ -330,13 +494,6 @@ function renderAssignedTasks() {
     if (isAdmin || IS_DEV_MODE) return true;
     return t.assignedTo === state.currentUser || !t.assignedTo;
   });
-
-  const openVal = document.getElementById('openTasksVal');
-  const openSub = document.getElementById('openTasksSub');
-  if (openVal && openSub) {
-    openVal.textContent = `${visible.length} Open`;
-    openSub.textContent = visible.length === 0 ? 'All caught up!' : (isAdmin || IS_DEV_MODE ? 'Across team' : 'On your list');
-  }
 
   if (visible.length === 0) {
     container.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
@@ -376,6 +533,7 @@ async function submitAssignedTask() {
       state.assignedTasks = data.assignedTasks;
       document.getElementById('assignTaskLabel').value = '';
       document.getElementById('assignDueDate').value = '';
+      renderHome();
       renderAssignedTasks();
 
       btn.textContent = 'Task assigned!';
@@ -398,16 +556,21 @@ async function submitAssignedTask() {
 }
 
 async function toggleAssigned(taskId) {
-  const rowEl = document.getElementById('task-row-' + taskId);
-  if (rowEl) {
-    rowEl.style.opacity = '0.45';
-    rowEl.style.textDecoration = 'line-through';
-  }
+  ['task-row-' + taskId, 'home-task-row-' + taskId].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.style.opacity = '0.45';
+      el.style.textDecoration = 'line-through';
+    }
+  });
   const data = await postAction({ action: 'toggleAssignedTask', taskId, staffName: state.currentUser });
   if (data.assignedTasks) {
     state.assignedTasks = data.assignedTasks;
     showBanner('Task completed & archived to sheet!');
-    setTimeout(() => renderAssignedTasks(), 600);
+    setTimeout(() => {
+      renderHome();
+      renderAssignedTasks();
+    }, 600);
   }
 }
 
@@ -489,8 +652,8 @@ async function submitAnalytics() {
     if (data.ok) {
       btn.textContent = `Logged! (${data.pct}%)`;
       btn.classList.add('btn-success');
-      showBanner(`Logged! Court utilization: ${data.pct}%`);
       document.getElementById('analyticsNotes').value = '';
+      openOutro(); // Trigger the "Headed OUT for the day?" ball-bouncing-out animation!
       setTimeout(() => {
         btn.textContent = 'Log Court Report';
         btn.classList.remove('btn-success');
