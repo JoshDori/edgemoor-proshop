@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-title" content="CourtDesk" />
   <title>CourtDesk — Edgemoor Pro Shop</title>
 
-  <!-- iOS requires a real PNG apple-touch-icon (populated by JS below so no extra file upload is needed) -->
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
 
   <style>
@@ -57,7 +56,7 @@
     .container { max-width: 720px; margin: 0 auto; padding: 14px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .card h2 { font-size: 16px; margin-bottom: 10px; color: var(--green); }
     .card h3 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
     .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -88,8 +87,97 @@
     .range-row { display: flex; align-items: center; gap: 6px; }
     .range-row input[type="time"] { flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
     .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
-    .util-preview { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .util-preview strong { font-size: 22px; color: var(--green); }
+
+    /* Stadium-Render Summary Counter Tiles */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .summary-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .summary-tile .tile-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .summary-tile .tile-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .summary-tile .tile-sub {
+      font-size: 11px;
+      color: var(--green-light);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Donut Ring Utilization Card */
+    .donut-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .donut-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) var(--pct, 0%), #e5e7eb 0%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+    .donut-hole {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .donut-info .donut-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .donut-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .donut-pill {
+      background: #ecfdf5;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
     .resource-list { padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #374151; }
     .resource-list li { margin-bottom: 5px; }
     .rule-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -97,7 +185,6 @@
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
-    /* Tight, flush bottom nav sitting cleanly above the iPhone home bar */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -157,7 +244,6 @@
   </style>
 </head>
 <body>
-  <!-- First-Time Device Identity Lock Modal -->
   <div id="loginModal">
     <div class="modal-card">
       <h2>Welcome to CourtDesk</h2>
@@ -167,7 +253,6 @@
     </div>
   </div>
 
-  <!-- Hidden Dev/Preview Bar (Only visible when opened with ?dev=1) -->
   <div id="devBar" class="dev-bar">
     <span><strong>DEV PREVIEW:</strong> Viewing as</span>
     <select id="devPreviewSelect" onchange="onDevPreviewChange()"></select>
@@ -210,6 +295,21 @@
 
     <!-- CHECKLIST TAB -->
     <section id="tab-checklist" class="tab-content">
+      <!-- Mini Summary Counter Tiles (from stadium render) -->
+      <div class="summary-grid">
+        <div class="summary-tile">
+          <div class="tile-label">✅ AM Checklist</div>
+          <div class="tile-value" id="amCountVal">0 / 0</div>
+          <div class="tile-sub" id="amCountSub">Remaining</div>
+        </div>
+        <div class="summary-tile">
+          <div class="tile-label">📋 Assigned Tasks</div>
+          <div class="tile-value" id="openTasksVal">0 Open</div>
+          <div class="tile-sub" id="openTasksSub">Up to date</div>
+        </div>
+      </div>
+
+      <!-- Admin Assign Task Panel -->
       <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
         <h2>Assign Task</h2>
         <div class="form-group">
@@ -252,6 +352,20 @@
 
     <!-- ANALYTICS TAB -->
     <section id="tab-analytics" class="tab-content">
+      <!-- Live Donut Ring Utilization Card (from stadium render) -->
+      <div class="donut-card">
+        <div class="donut-ring" id="liveDonutRing" style="--pct: 0%;">
+          <div class="donut-hole" id="liveDonutText">--%</div>
+        </div>
+        <div class="donut-info">
+          <div class="donut-title" id="liveUtilHeadline">Court Utilization</div>
+          <div class="donut-pills">
+            <span class="donut-pill" id="pillHoursAvail">Total Hours: --</span>
+            <span class="donut-pill" id="pillHoursUsed">Hours Used: --</span>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>End-of-Day Court Analytics</h2>
         <div class="form-group">
@@ -292,11 +406,6 @@
             <label>Total Hours Used</label>
             <input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" oninput="updateLiveUtilization()" />
           </div>
-        </div>
-
-        <div class="util-preview">
-          <span>Calculated Court Utilization:</span>
-          <strong id="liveUtilPct">--%</strong>
         </div>
 
         <div class="form-group">
