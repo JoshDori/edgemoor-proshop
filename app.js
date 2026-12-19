@@ -68,7 +68,7 @@ function generatePngAppIcon() {
   } catch (e) {}
 }
 
-// Instant cache read so the app never sits blank for 10 seconds
+// Instant cache read so the app never sits blank on launch
 function hydrateFromCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -115,17 +115,17 @@ function playLaunchIntro() {
   overlay.style.display = 'block';
   overlay.classList.remove('fade-out');
 
-  // At ~3.2s the ball lands at the top & expands -> trigger the waterfall drop on Home cards
+  // At ~2.85s the crisp vector ball lands at the top -> hero card emerges from that spot & waterfall cascades down
   setTimeout(() => {
     document.body.classList.add('waterfall-active');
     overlay.classList.add('fade-out');
     setTimeout(() => {
       overlay.style.display = 'none';
-    }, 480);
+    }, 420);
     setTimeout(() => {
       document.body.classList.remove('waterfall-active');
-    }, 1200);
-  }, 3150);
+    }, 1750);
+  }, 2850);
 }
 
 function isCoverLockedLocally(row, slot) {
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. Render instantly from localStorage cache (0ms!)
   hydrateFromCache();
 
-  // 2. Play the cinematic intro while fresh data loads silently in the background
+  // 2. Play the crisp 3-second intro while fresh data loads silently in the background
   if (state.currentUser) playLaunchIntro();
 
   // 3. Background sync with Google Sheets
