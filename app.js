@@ -67,6 +67,26 @@ function generatePngAppIcon() {
   } catch (e) {}
 }
 
+function playLaunchIntro() {
+  if (!state.currentUser) return;
+  if (sessionStorage.getItem('intro_played') === '1' && !IS_DEV_MODE) return;
+  sessionStorage.setItem('intro_played', '1');
+
+  const overlay = document.getElementById('launchIntro');
+  const textEl = document.getElementById('introWelcomeText');
+  const firstName = state.currentUser.split(' ')[0] || 'there';
+  if (!overlay) return;
+
+  if (textEl) textEl.textContent = `Welcome back, ${firstName}!`;
+  overlay.style.display = 'block';
+  overlay.classList.remove('fade-out');
+
+  setTimeout(() => {
+    overlay.classList.add('fade-out');
+    setTimeout(() => { overlay.style.display = 'none'; }, 480);
+  }, 2150);
+}
+
 function isCoverLockedLocally(row, slot) {
   const ts = Number(localStorage.getItem(`cover_lock_${row}_${slot}`) || 0);
   return ts > 0 && (Date.now() - ts) < COVER_COOLDOWN_MS;
@@ -93,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (urlUser) localStorage.setItem('proshop_user', urlUser);
   state.currentUser = localStorage.getItem('proshop_user') || '';
 
+  if (state.currentUser) playLaunchIntro();
   loadData();
 });
 
@@ -207,6 +228,7 @@ function lockUserIdentity() {
   document.getElementById('loginModal').style.display = 'none';
   updateAdminUI();
   renderAll();
+  playLaunchIntro();
 }
 
 function updateAdminUI() {
@@ -241,14 +263,19 @@ function renderHome() {
   const todayAm = isUserOnShiftToday('AM');
   const todayPm = isUserOnShiftToday('PM');
   const pill = document.getElementById('todayShiftPill');
+  pill.classList.remove('on-shift');
+
   if (todayAm && todayPm) {
-    pill.textContent = '📍 You are on AM & PM shift today';
+    pill.textContent = '📍 On AM & PM Shift Today';
+    pill.classList.add('on-shift');
   } else if (todayAm) {
-    pill.textContent = '📍 You are on AM shift today';
+    pill.textContent = '📍 On AM Shift Today';
+    pill.classList.add('on-shift');
   } else if (todayPm) {
-    pill.textContent = '📍 You are on PM shift today';
+    pill.textContent = '📍 On PM Shift Today';
+    pill.classList.add('on-shift');
   } else {
-    pill.textContent = '🏖️ You are off shift today';
+    pill.textContent = '🏖️ Off Shift Today';
   }
 
   // Next 3 personal shifts
@@ -290,7 +317,7 @@ function renderHome() {
             <div><span class="badge ${slotBadge}">${s.slot}</span><span class="badge badge-open">OPEN</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div>
             <div class="shift-meta">${s.time}</div>
           </div>
-          <div><button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}')">Claim</button></div>
+          <div><button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim</button></div>
         </div>
       `;
     }).join('');
@@ -368,7 +395,7 @@ function renderShifts() {
     if (isMine && (coverLocked || s.isOpen)) {
       actionBtn = `<button class="btn" disabled>Request Sent</button>`;
     } else if (s.isOpen) {
-      actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}')">Claim Shift</button>`;
+      actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim Shift</button>`;
     } else if (isMine) {
       actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
     }
@@ -431,18 +458,43 @@ async function requestCover(row, slot, currentStaff, btnEl) {
   }
 }
 
-async function claimShift(row, slot) {
-  showBanner('Claiming shift...');
-  const data = await postAction({ action: 'claimShift', row, slot, staffName: state.currentUser });
-  clearCoverLockLocally(row, slot);
-  if (data.alreadyClaimed) {
-    showBanner('Already claimed by ' + data.claimedBy, true);
-  } else {
-    showBanner('Shift claimed!');
+// Instant feedback: "Claiming..." -> "Claimed!" (green for 10s) -> switches to "Need Cover"
+async function claimShift(row, slot, btnEl) {
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = 'Claiming...';
   }
-  if (data.shifts) {
-    state.shifts = data.shifts;
-    renderAll();
+
+  try {
+    const data = await postAction({ action: 'claimShift', row, slot, staffName: state.currentUser });
+    clearCoverLockLocally(row, slot);
+
+    if (data.alreadyClaimed) {
+      showBanner('Already claimed by ' + data.claimedBy, true);
+      if (data.shifts) {
+        state.shifts = data.shifts;
+        renderAll();
+      }
+      return;
+    }
+
+    if (btnEl) {
+      btnEl.textContent = 'Claimed!';
+      btnEl.className = 'btn btn-success';
+    }
+    showBanner('Shift claimed! Updating to Need Cover in 10s.');
+
+    if (data.shifts) state.shifts = data.shifts;
+
+    setTimeout(() => {
+      renderAll();
+    }, 10000);
+  } catch (err) {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Claim Shift';
+    }
+    showBanner('Error claiming shift: ' + err.message, true);
   }
 }
 
@@ -653,7 +705,7 @@ async function submitAnalytics() {
       btn.textContent = `Logged! (${data.pct}%)`;
       btn.classList.add('btn-success');
       document.getElementById('analyticsNotes').value = '';
-      openOutro(); // Trigger the "Headed OUT for the day?" ball-bouncing-out animation!
+      openOutro();
       setTimeout(() => {
         btn.textContent = 'Log Court Report';
         btn.classList.remove('btn-success');
