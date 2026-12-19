@@ -1,22 +1,95 @@
-const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLmlYNm8HZjCKtrMQfdiuQwj2KDZNsfkxBYyYhk3kQgmbqGR/exec';
+const API_URL = 'PASTE_YOUR_EXISTING_EXEC_URL_HERE';
+
+const params = new URLSearchParams(window.location.search);
+const IS_DEV_MODE = params.get('dev') === '1';
 
 let state = {
   staff: [],
   shifts: [],
   checklist: [],
   assignedTasks: [],
-  adminUsers: ['Josh Dori', 'Andy Orban'],
+  adminUsers: ['Andy Orban'],
   currentUser: ''
 };
 
+// Generates a 180x180 PNG apple-touch-icon: tennis court + tennis ball with a carved-out "C"
+function generatePngAppIcon() {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+
+    // Deep Edgemoor green background
+    ctx.fillStyle = '#064e3b';
+    ctx.fillRect(0, 0, 180, 180);
+
+    // Outer court lines (white)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(22, 26, 136, 128);
+
+    // Singles sidelines
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(40, 26);
+    ctx.lineTo(40, 154);
+    ctx.moveTo(140, 26);
+    ctx.lineTo(140, 154);
+    // Service lines
+    ctx.moveTo(40, 58);
+    ctx.lineTo(140, 58);
+    ctx.moveTo(40, 122);
+    ctx.lineTo(140, 122);
+    // Center service line
+    ctx.moveTo(90, 58);
+    ctx.lineTo(90, 122);
+    ctx.stroke();
+
+    // Net line across the center
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(14, 90);
+    ctx.lineTo(166, 90);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Tennis ball centered on the court
+    ctx.fillStyle = '#bef264';
+    ctx.beginPath();
+    ctx.arc(90, 90, 44, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle dark green ring so the ball pops off the court lines
+    ctx.strokeStyle = '#064e3b';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Carved-out "C" shape inside the tennis ball (matching the court green)
+    ctx.strokeStyle = '#064e3b';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(90, 90, 22, 0.65, Math.PI * 2 - 0.65);
+    ctx.stroke();
+
+    const pngUrl = canvas.toDataURL('image/png');
+    const link = document.getElementById('appleTouchIcon');
+    if (link) link.href = pngUrl;
+  } catch (e) {}
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  generatePngAppIcon();
+
   const today = new Date().toISOString().split('T')[0];
   const dateInput = document.getElementById('analyticsDate');
   if (dateInput) dateInput.value = today;
 
   ['range0List', 'range2List', 'range4List', 'range6List'].forEach(id => addTimeRange(id));
 
-  const params = new URLSearchParams(window.location.search);
   const urlUser = params.get('user');
   if (urlUser) localStorage.setItem('proshop_user', urlUser);
   state.currentUser = localStorage.getItem('proshop_user') || '';
@@ -62,27 +135,49 @@ async function loadData() {
 function setupLockedIdentity() {
   const assignSel = document.getElementById('assignToSelect');
   const initialSel = document.getElementById('initialUserSelect');
+  const devBar = document.getElementById('devBar');
+  const devSel = document.getElementById('devPreviewSelect');
   const names = state.staff.map(s => s.fullName);
 
-  // Admin task assignment dropdown includes "Everyone (Individual)" option
   assignSel.innerHTML =
     `<option value="ALL">📢 Everyone (Individual Checklist)</option>` +
     names.map(n => `<option value="${n}">${n}</option>`).join('');
 
-  // First-time sign-in modal lists staff + admins
   const allUsers = [...names];
   state.adminUsers.forEach(a => {
     if (!allUsers.includes(a)) allUsers.push(a);
   });
   initialSel.innerHTML = allUsers.map(n => `<option value="${n}">${n}</option>`).join('');
 
-  if (state.currentUser && allUsers.includes(state.currentUser)) {
+  if (IS_DEV_MODE) {
+    devBar.style.display = 'flex';
+    devSel.innerHTML = allUsers.map(n => `<option value="${n}">${n}</option>`).join('');
+    if (state.currentUser && allUsers.includes(state.currentUser)) {
+      devSel.value = state.currentUser;
+    } else if (allUsers.length > 0) {
+      state.currentUser = allUsers[0];
+      devSel.value = state.currentUser;
+    }
     document.getElementById('lockedUserName').textContent = state.currentUser;
     document.getElementById('loginModal').style.display = 'none';
   } else {
-    document.getElementById('loginModal').style.display = 'flex';
+    devBar.style.display = 'none';
+    if (state.currentUser && allUsers.includes(state.currentUser)) {
+      document.getElementById('lockedUserName').textContent = state.currentUser;
+      document.getElementById('loginModal').style.display = 'none';
+    } else {
+      document.getElementById('loginModal').style.display = 'flex';
+    }
   }
   updateAdminUI();
+}
+
+function onDevPreviewChange() {
+  state.currentUser = document.getElementById('devPreviewSelect').value;
+  document.getElementById('lockedUserName').textContent = state.currentUser;
+  updateAdminUI();
+  renderShifts();
+  renderAssignedTasks();
 }
 
 function lockUserIdentity() {
@@ -97,15 +192,10 @@ function lockUserIdentity() {
   renderAssignedTasks();
 }
 
-function unlockDeviceForAdmin() {
-  if (!state.adminUsers.includes(state.currentUser)) return;
-  document.getElementById('loginModal').style.display = 'flex';
-}
-
 function updateAdminUI() {
   const isAdmin = state.adminUsers.includes(state.currentUser);
   document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
-  document.getElementById('adminTaskPanel').style.display = isAdmin ? 'block' : 'none';
+  document.getElementById('adminTaskPanel').style.display = (isAdmin || IS_DEV_MODE) ? 'block' : 'none';
 }
 
 function populateMonthFilter() {
@@ -239,7 +329,7 @@ async function toggleChecklist(taskId) {
 function renderAssignedTasks() {
   const container = document.getElementById('assignedTasksContainer');
   const isAdmin = state.adminUsers.includes(state.currentUser);
-  const visible = isAdmin
+  const visible = (isAdmin || IS_DEV_MODE)
     ? state.assignedTasks
     : state.assignedTasks.filter(t => t.assignedTo === state.currentUser || !t.assignedTo);
 
