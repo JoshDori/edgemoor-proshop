@@ -227,7 +227,10 @@ function renderShifts() {
     const isMine = s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) !== -1;
     const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
     let actionBtn = '';
-    if (s.isOpen) {
+
+    if (isMine && s.coverSentRecent) {
+      actionBtn = `<button class="btn" disabled>Request Sent</button>`;
+    } else if (s.isOpen) {
       actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}')">Claim Shift</button>`;
     } else if (isMine) {
       actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}')">Need Cover</button>`;
@@ -265,8 +268,8 @@ async function requestCover(row, slot, currentStaff) {
   if (data.shifts) {
     state.shifts = data.shifts;
     renderShifts();
-    showBanner('Cover alert sent!');
   }
+  showBanner(data.msg || 'Request sent!', Boolean(data.cooldown));
 }
 
 async function claimShift(row, slot) {
@@ -275,7 +278,7 @@ async function claimShift(row, slot) {
   if (data.alreadyClaimed) {
     showBanner('Already claimed by ' + data.claimedBy, true);
   } else {
-    showBanner('Shift claimed! Team notified.');
+    showBanner('Shift claimed!');
   }
   if (data.shifts) {
     state.shifts = data.shifts;
@@ -287,7 +290,6 @@ function renderChecklist() {
   const am = state.checklist.filter(t => t.phase === 'AM Shift');
   const pm = state.checklist.filter(t => t.phase === 'PM Shift');
 
-  // Update AM Checklist mini counter tile
   const amDone = am.filter(t => t.done).length;
   const amVal = document.getElementById('amCountVal');
   const amSub = document.getElementById('amCountSub');
@@ -320,8 +322,6 @@ async function toggleChecklist(taskId) {
   }
 }
 
-// Completed assigned tasks are automatically hidden from the app UI
-// while staying permanently logged inside the Assigned_Tasks Google Sheet.
 function renderAssignedTasks() {
   const container = document.getElementById('assignedTasksContainer');
   const isAdmin = state.adminUsers.includes(state.currentUser);
@@ -331,7 +331,6 @@ function renderAssignedTasks() {
     return t.assignedTo === state.currentUser || !t.assignedTo;
   });
 
-  // Update Open Assigned Tasks mini counter tile
   const openVal = document.getElementById('openTasksVal');
   const openSub = document.getElementById('openTasksSub');
   if (openVal && openSub) {
@@ -510,5 +509,5 @@ async function submitAnalytics() {
 async function testAlert() {
   showBanner('Sending test push & email...');
   const data = await postAction({ action: 'sendTestAlert', senderName: state.currentUser });
-  if (data.ok) showBanner(data.msg);
+  showBanner(data.msg || 'Done!', data.ok === false);
 }
