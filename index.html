@@ -146,28 +146,30 @@
 
     /* Waterfall Cascade Animation for Home Cards after Intro */
     .wf-item { opacity: 1; transform: translateY(0); }
-    body.waterfall-active .wf-item {
-      opacity: 0;
-      transform: translateY(-18px) scale(0.97);
-      animation: waterfallDrop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
     body.waterfall-active .wf-hero {
       opacity: 0;
-      transform: scale(0.86);
-      animation: heroExpandIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-origin: center top;
+      transform: translateY(-10px) scale(0.18);
+      animation: heroEmergeFromBall 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    body.waterfall-active .wf-1 { animation-delay: 0.14s; }
-    body.waterfall-active .wf-2 { animation-delay: 0.24s; }
-    body.waterfall-active .wf-3 { animation-delay: 0.34s; }
-    body.waterfall-active .wf-4 { animation-delay: 0.44s; }
+    body.waterfall-active .wf-item {
+      opacity: 0;
+      transform: translateY(-28px);
+      animation: waterfallDrop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.waterfall-active .wf-1 { animation-delay: 0.28s; }
+    body.waterfall-active .wf-2 { animation-delay: 0.46s; }
+    body.waterfall-active .wf-3 { animation-delay: 0.64s; }
+    body.waterfall-active .wf-4 { animation-delay: 0.82s; }
 
-    @keyframes heroExpandIn {
-      from { opacity: 0; transform: scale(0.86); }
-      to   { opacity: 1; transform: scale(1); }
+    @keyframes heroEmergeFromBall {
+      0%   { opacity: 0; transform: translateY(-14px) scale(0.18); }
+      35%  { opacity: 1; }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes waterfallDrop {
-      from { opacity: 0; transform: translateY(-20px) scale(0.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
+      0%   { opacity: 0; transform: translateY(-28px); }
+      100% { opacity: 1; transform: translateY(0); }
     }
 
     /* Quick Action Pills */
@@ -194,7 +196,7 @@
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
     /* ==========================================================
-       FULL-SCREEN EDGEMOOR COURT LAUNCH SEQUENCE (~3.6s)
+       CRISP 3-SECOND EDGEMOOR COURT LAUNCH SEQUENCE
        ========================================================== */
     #launchIntro {
       display: none;
@@ -203,31 +205,25 @@
       z-index: 300;
       background: linear-gradient(170deg, #064e3b 0%, #022c22 100%);
       overflow: hidden;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.4s ease;
     }
     #launchIntro.fade-out { opacity: 0; pointer-events: none; }
 
-    /* Detailed Fleshed-Out Tennis Court */
     .intro-court-lines {
       position: absolute;
       inset: 22px 18px 26px 18px;
       border: 3px solid rgba(255,255,255,0.78);
       border-radius: 6px;
       opacity: 0;
-      animation: drawLines 0.65s ease forwards 0.1s;
+      animation: drawLines 0.6s ease forwards 0.1s;
     }
-    /* Singles sidelines */
     .intro-sideline-l { position: absolute; top: 0; bottom: 0; left: 12%; width: 2px; background: rgba(255,255,255,0.65); }
     .intro-sideline-r { position: absolute; top: 0; bottom: 0; right: 12%; width: 2px; background: rgba(255,255,255,0.65); }
-    /* Service lines */
     .intro-service-top { position: absolute; top: 24%; left: 12%; right: 12%; height: 2px; background: rgba(255,255,255,0.65); }
     .intro-service-bot { position: absolute; bottom: 24%; left: 12%; right: 12%; height: 2px; background: rgba(255,255,255,0.65); }
-    /* Center service line */
     .intro-center { position: absolute; top: 24%; bottom: 24%; left: 50%; width: 2px; background: rgba(255,255,255,0.65); transform: translateX(-50%); }
-    /* Center hash marks on baselines */
     .intro-mark-top { position: absolute; top: 0; left: 50%; width: 2px; height: 10px; background: rgba(255,255,255,0.8); transform: translateX(-50%); }
     .intro-mark-bot { position: absolute; bottom: 0; left: 50%; width: 2px; height: 10px; background: rgba(255,255,255,0.8); transform: translateX(-50%); }
-    /* Dashed net + posts */
     .intro-net {
       position: absolute;
       top: 50%;
@@ -248,7 +244,6 @@
     .intro-net::before { left: 0; }
     .intro-net::after { right: 0; }
 
-    /* EDGEMOOR stamped along bottom baseline */
     .intro-baseline-word {
       position: absolute;
       bottom: 18px;
@@ -267,7 +262,6 @@
       to   { opacity: 1; transform: scale(1); }
     }
 
-    /* Welcome text that spins & compresses into the tennis ball on impact */
     .intro-welcome-msg {
       position: absolute;
       left: 50%;
@@ -279,7 +273,7 @@
       opacity: 0;
       animation:
         welcomeEnter 0.5s ease forwards 0.25s,
-        welcomeSpinToBall 0.58s cubic-bezier(0.55, 0, 0.2, 1) forwards 1.48s;
+        welcomeSpinToBall 0.45s cubic-bezier(0.55, 0, 0.2, 1) forwards 1.38s;
     }
     .intro-welcome-msg h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
     .intro-welcome-msg p { font-size: 15px; color: var(--lime); font-weight: 700; margin-top: 4px; }
@@ -290,47 +284,43 @@
     }
     @keyframes welcomeSpinToBall {
       0%   { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-      60%  { opacity: 0.9; transform: translate(-50%, -50%) rotate(220deg) scale(0.45); }
+      60%  { opacity: 0.9; transform: translate(-50%, -50%) rotate(220deg) scale(0.42); }
       100% { opacity: 0; transform: translate(-50%, -50%) rotate(380deg) scale(0.08); }
     }
 
-    /* Intentional Racket Swing */
     .intro-racket {
       position: absolute;
-      width: 118px;
-      height: 118px;
-      left: -140px;
-      top: 51%;
-      animation: racketSwing 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.02s;
+      width: 156px;
+      height: 156px;
+      left: -170px;
+      top: 47%;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.38));
+      animation: racketSwing 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.98s;
     }
     @keyframes racketSwing {
-      0%   { left: -140px; transform: rotate(-48deg); opacity: 0; }
-      38%  { left: 24%; transform: rotate(-10deg); opacity: 1; }
-      60%  { left: 40%; transform: rotate(22deg); opacity: 1; }
-      100% { left: 115%; transform: rotate(58deg); opacity: 0; }
+      0%   { left: -170px; transform: rotate(-52deg); opacity: 0; }
+      38%  { left: 18%; transform: rotate(-12deg); opacity: 1; }
+      62%  { left: 36%; transform: rotate(22deg); opacity: 1; }
+      100% { left: 112%; transform: rotate(56deg); opacity: 0; }
     }
 
-    /* Tennis ball forms, flies across net, lands at Hero Banner spot, and expands */
+    /* Crisp vector tennis ball: flies cleanly to landing spot and fades as hero card emerges */
     .intro-ball {
       position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--lime);
-      border: 2.5px solid #064e3b;
-      box-shadow: 0 0 22px rgba(190, 242, 100, 0.85);
+      width: 34px;
+      height: 34px;
       left: 50%;
       top: 58%;
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.3);
-      animation: ballFlyAndExpand 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.85s;
+      filter: drop-shadow(0 0 14px rgba(190, 242, 100, 0.72));
+      transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+      animation: ballFlyAndLand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.72s;
     }
-    @keyframes ballFlyAndExpand {
-      0%   { opacity: 1; top: 58%; transform: translate(-50%, -50%) scale(0.9); border-radius: 50%; }
-      40%  { opacity: 1; top: 32%; transform: translate(-50%, -50%) scale(1.35); border-radius: 50%; }
-      68%  { opacity: 1; top: 155px; transform: translate(-50%, -50%) scale(1); border-radius: 50%; }
-      85%  { opacity: 1; top: 155px; transform: translate(-50%, -50%) scaleX(14) scaleY(4.4); border-radius: 16px; }
-      100% { opacity: 0; top: 155px; transform: translate(-50%, -50%) scaleX(15) scaleY(4.6); border-radius: 16px; }
+    @keyframes ballFlyAndLand {
+      0%   { opacity: 1; top: 58%; transform: translate(-50%, -50%) scale(0.85) rotate(0deg); }
+      45%  { opacity: 1; top: 30%; transform: translate(-50%, -50%) scale(1.25) rotate(180deg); }
+      82%  { opacity: 1; top: 158px; transform: translate(-50%, -50%) scale(0.95) rotate(360deg); }
+      100% { opacity: 0; top: 158px; transform: translate(-50%, -50%) scale(0.4) rotate(400deg); }
     }
 
     /* Outro Overlay ("Headed OUT for the day?") */
@@ -441,14 +431,41 @@
       <p>Let's lock in.</p>
     </div>
 
-    <svg class="intro-racket" viewBox="0 0 120 120" fill="none">
-      <ellipse cx="72" cy="48" rx="28" ry="36" transform="rotate(28 72 48)" stroke="#ffffff" stroke-width="6" fill="rgba(255,255,255,0.12)" />
-      <line x1="60" y1="24" x2="84" y2="72" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
-      <line x1="48" y1="42" x2="94" y2="54" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
-      <line x1="56" y1="78" x2="26" y2="114" stroke="#bef264" stroke-width="10" stroke-linecap="round" />
+    <!-- Crisp High-Detail Vector Tennis Racket -->
+    <svg class="intro-racket" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="102" width="12" height="44" rx="4" transform="rotate(42 36 124)" fill="#1f2937" stroke="#bef264" stroke-width="2" />
+      <path d="M58 92 L78 72 M72 104 L92 84" stroke="#f9fafb" stroke-width="5" stroke-linecap="round" />
+      <path d="M56 94 Q68 92 74 102" stroke="#bef264" stroke-width="4" fill="none" stroke-linecap="round" />
+      <ellipse cx="104" cy="54" rx="34" ry="44" transform="rotate(42 104 54)" stroke="#ffffff" stroke-width="7" fill="rgba(255,255,255,0.08)" />
+      <ellipse cx="104" cy="54" rx="34" ry="44" transform="rotate(42 104 54)" stroke="#bef264" stroke-width="2.5" stroke-dasharray="18 28" />
+      <g clip-path="url(#racketClip)" stroke="rgba(255,255,255,0.72)" stroke-width="1.3">
+        <defs>
+          <clipPath id="racketClip">
+            <ellipse cx="104" cy="54" rx="31" ry="41" transform="rotate(42 104 54)" />
+          </clipPath>
+        </defs>
+        <line x1="65" y1="20" x2="145" y2="90" /><line x1="72" y1="14" x2="152" y2="84" />
+        <line x1="58" y1="28" x2="138" y2="98" /><line x1="80" y1="8" x2="158" y2="76" />
+        <line x1="52" y1="36" x2="132" y2="106" />
+        <line x1="68" y1="88" x2="140" y2="16" /><line x1="76" y1="96" x2="148" y2="24" />
+        <line x1="60" y1="80" x2="132" y2="8" /><line x1="84" y1="102" x2="156" y2="30" />
+        <line x1="52" y1="72" x2="124" y2="2" />
+      </g>
     </svg>
 
-    <div class="intro-ball"></div>
+    <!-- Crisp Vector Tennis Ball -->
+    <svg class="intro-ball" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#e4ff85" />
+          <stop offset="65%" stop-color="#bef264" />
+          <stop offset="100%" stop-color="#84cc16" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill="url(#ballGrad)" stroke="#064e3b" stroke-width="3" />
+      <path d="M12 14 C24 24, 24 40, 12 50" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+      <path d="M52 14 C40 24, 40 40, 52 50" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+    </svg>
   </div>
 
   <!-- End-of-Day Outro Animation -->
