@@ -69,6 +69,8 @@
     .badge-am { background: #dbeafe; color: #1e40af; }
     .badge-pm { background: #ede9fe; color: #5b21b6; }
     .badge-open { background: var(--amber); color: var(--amber-text); }
+    .badge-plan { background: #e0e7ff; color: #3730a3; }
+    .badge-today { background: #fee2e2; color: #991b1b; }
     .btn { background: var(--green); color: #fff; border: none; padding: 10px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s, opacity 0.15s; white-space: nowrap; }
     .btn:disabled { opacity: 0.72; cursor: not-allowed; background: #6b7280; }
     .btn-success, .btn-success:disabled { background: #16a34a !important; color: #fff !important; opacity: 1 !important; }
@@ -89,7 +91,7 @@
     .range-row input[type="time"] { flex: 1; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; }
     .remove-btn { background: #fee2e2; color: #991b1b; border: none; border-radius: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
 
-    /* Home Hero Banner */
+    /* Hero Banner */
     .hero-banner {
       background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
       color: #fff;
@@ -115,27 +117,46 @@
       font-size: 12px;
       font-weight: 700;
     }
-    .hero-status.on-shift {
-      background: var(--lime);
-      border-color: var(--lime);
-      color: #064e3b;
-    }
+    .hero-status.on-shift { background: var(--lime); border-color: var(--lime); color: #064e3b; }
 
-    /* Mini Court SVG Animation (Ball bouncing IN) */
+    /* Andy Manager Dashboard Specific Styles */
+    .call-shop-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--lime);
+      color: #064e3b;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(6, 78, 59, 0.14);
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .kpi-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .kpi-num { font-size: 26px; font-weight: 900; color: var(--green); line-height: 1.1; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+    .lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lineup-pill { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .lineup-pill strong { display: block; font-size: 14px; color: var(--text); margin-top: 3px; }
+    .pill-tabs { display: flex; gap: 6px; margin: 10px 0; }
+    .pill-tab { flex: 1; padding: 7px 6px; border-radius: 8px; border: 1px solid var(--border); background: #f9fafb; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .pill-tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .analytics-expand-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .analytics-expand-box.open { display: block; }
+    .analytics-mini-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .analytics-mini-row:last-child { border-bottom: none; }
+    .empty-staff-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 11px 12px; font-size: 13.5px; color: #166534; font-weight: 600; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+
+    /* Mini Court SVG Animation */
     .mini-court { position: relative; width: 92px; height: 60px; border: 2px solid rgba(255,255,255,0.85); border-radius: 4px; flex-shrink: 0; background: rgba(255,255,255,0.06); overflow: hidden; }
     .mini-court::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-left: 1px dashed #fff; }
     .mini-court::after { content: ''; position: absolute; top: 50%; left: 16%; right: 16%; height: 1px; background: rgba(255,255,255,0.55); }
-    .bounce-ball-in {
-      position: absolute;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--lime);
-      border: 1.5px solid #064e3b;
-      top: 24px;
-      left: 14px;
-      animation: bounceInCourt 1.8s ease-in-out infinite alternate;
-    }
+    .bounce-ball-in { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: var(--lime); border: 1.5px solid #064e3b; top: 24px; left: 14px; animation: bounceInCourt 1.8s ease-in-out infinite alternate; }
     @keyframes bounceInCourt {
       0%   { transform: translate(0px, -10px) scale(1.05); }
       35%  { transform: translate(22px, 12px) scale(0.95); }
@@ -144,38 +165,19 @@
       100% { transform: translate(62px, -6px) scale(1); }
     }
 
-    /* Waterfall Cascade Animation for Home Cards after Intro */
+    /* Waterfall Cascade Animation */
     .wf-item { opacity: 1; transform: translateY(0); }
-    body.waterfall-active .wf-hero {
-      opacity: 0;
-      transform-origin: center top;
-      transform: translateY(-10px) scale(0.18);
-      animation: heroEmergeFromBall 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    body.waterfall-active .wf-item {
-      opacity: 0;
-      transform: translateY(-28px);
-      animation: waterfallDrop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+    body.waterfall-active .wf-hero { opacity: 0; transform-origin: center top; transform: translateY(-10px) scale(0.18); animation: heroEmergeFromBall 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    body.waterfall-active .wf-item { opacity: 0; transform: translateY(-28px); animation: waterfallDrop 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     body.waterfall-active .wf-1 { animation-delay: 0.28s; }
     body.waterfall-active .wf-2 { animation-delay: 0.46s; }
     body.waterfall-active .wf-3 { animation-delay: 0.64s; }
     body.waterfall-active .wf-4 { animation-delay: 0.82s; }
+    @keyframes heroEmergeFromBall { 0% { opacity: 0; transform: translateY(-14px) scale(0.18); } 35% { opacity: 1; } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes waterfallDrop { 0% { opacity: 0; transform: translateY(-28px); } 100% { opacity: 1; transform: translateY(0); } }
 
-    @keyframes heroEmergeFromBall {
-      0%   { opacity: 0; transform: translateY(-14px) scale(0.18); }
-      35%  { opacity: 1; }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes waterfallDrop {
-      0%   { opacity: 0; transform: translateY(-28px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Quick Action Pills */
     .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .qa-btn { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--green); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-
     .mini-shift-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
     .mini-shift-row:last-child { border-bottom: none; }
     .link-btn { background: none; border: none; color: var(--green-light); font-size: 12.5px; font-weight: 700; cursor: pointer; }
@@ -195,28 +197,10 @@
     .rule-box.do { border-left: 4px solid #16a34a; }
     .rule-box.dont { border-left: 4px solid #dc2626; }
 
-    /* ==========================================================
-       CRISP 3-SECOND EDGEMOOR COURT LAUNCH SEQUENCE
-       ========================================================== */
-    #launchIntro {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: linear-gradient(170deg, #064e3b 0%, #022c22 100%);
-      overflow: hidden;
-      transition: opacity 0.4s ease;
-    }
+    /* Full-Screen Launch Intro */
+    #launchIntro { display: none; position: fixed; inset: 0; z-index: 300; background: linear-gradient(170deg, #064e3b 0%, #022c22 100%); overflow: hidden; transition: opacity 0.4s ease; }
     #launchIntro.fade-out { opacity: 0; pointer-events: none; }
-
-    .intro-court-lines {
-      position: absolute;
-      inset: 22px 18px 26px 18px;
-      border: 3px solid rgba(255,255,255,0.78);
-      border-radius: 6px;
-      opacity: 0;
-      animation: drawLines 0.6s ease forwards 0.1s;
-    }
+    .intro-court-lines { position: absolute; inset: 22px 18px 26px 18px; border: 3px solid rgba(255,255,255,0.78); border-radius: 6px; opacity: 0; animation: drawLines 0.6s ease forwards 0.1s; }
     .intro-sideline-l { position: absolute; top: 0; bottom: 0; left: 12%; width: 2px; background: rgba(255,255,255,0.65); }
     .intro-sideline-r { position: absolute; top: 0; bottom: 0; right: 12%; width: 2px; background: rgba(255,255,255,0.65); }
     .intro-service-top { position: absolute; top: 24%; left: 12%; right: 12%; height: 2px; background: rgba(255,255,255,0.65); }
@@ -224,179 +208,33 @@
     .intro-center { position: absolute; top: 24%; bottom: 24%; left: 50%; width: 2px; background: rgba(255,255,255,0.65); transform: translateX(-50%); }
     .intro-mark-top { position: absolute; top: 0; left: 50%; width: 2px; height: 10px; background: rgba(255,255,255,0.8); transform: translateX(-50%); }
     .intro-mark-bot { position: absolute; bottom: 0; left: 50%; width: 2px; height: 10px; background: rgba(255,255,255,0.8); transform: translateX(-50%); }
-    .intro-net {
-      position: absolute;
-      top: 50%;
-      left: -8px;
-      right: -8px;
-      border-top: 3px dashed rgba(255,255,255,0.95);
-      transform: translateY(-50%);
-    }
-    .intro-net::before, .intro-net::after {
-      content: '';
-      position: absolute;
-      top: -6px;
-      width: 8px;
-      height: 10px;
-      background: #fff;
-      border-radius: 2px;
-    }
-    .intro-net::before { left: 0; }
-    .intro-net::after { right: 0; }
-
-    .intro-baseline-word {
-      position: absolute;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 7px;
-      color: rgba(255,255,255,0.88);
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    @keyframes drawLines {
-      from { opacity: 0; transform: scale(0.95); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-
-    .intro-welcome-msg {
-      position: absolute;
-      left: 50%;
-      top: 58%;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      color: #fff;
-      width: 84%;
-      opacity: 0;
-      animation:
-        welcomeEnter 0.5s ease forwards 0.25s,
-        welcomeSpinToBall 0.45s cubic-bezier(0.55, 0, 0.2, 1) forwards 1.38s;
-    }
+    .intro-net { position: absolute; top: 50%; left: -8px; right: -8px; border-top: 3px dashed rgba(255,255,255,0.95); transform: translateY(-50%); }
+    .intro-net::before, .intro-net::after { content: ''; position: absolute; top: -6px; width: 8px; height: 10px; background: #fff; border-radius: 2px; }
+    .intro-net::before { left: 0; } .intro-net::after { right: 0; }
+    .intro-baseline-word { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 900; letter-spacing: 7px; color: rgba(255,255,255,0.88); text-transform: uppercase; white-space: nowrap; }
+    @keyframes drawLines { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .intro-welcome-msg { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); text-align: center; color: #fff; width: 84%; opacity: 0; animation: welcomeEnter 0.5s ease forwards 0.25s, welcomeSpinToBall 0.45s cubic-bezier(0.55, 0, 0.2, 1) forwards 1.38s; }
     .intro-welcome-msg h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.3px; }
     .intro-welcome-msg p { font-size: 15px; color: var(--lime); font-weight: 700; margin-top: 4px; }
+    @keyframes welcomeEnter { from { opacity: 0; transform: translate(-50%, -44%) scale(0.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    @keyframes welcomeSpinToBall { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); } 60% { opacity: 0.9; transform: translate(-50%, -50%) rotate(220deg) scale(0.42); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(380deg) scale(0.08); } }
+    .intro-racket { position: absolute; width: 156px; height: 156px; left: -170px; top: 47%; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.38)); animation: racketSwing 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.98s; }
+    @keyframes racketSwing { 0% { left: -170px; transform: rotate(-52deg); opacity: 0; } 38% { left: 18%; transform: rotate(-12deg); opacity: 1; } 62% { left: 36%; transform: rotate(22deg); opacity: 1; } 100% { left: 112%; transform: rotate(56deg); opacity: 0; } }
+    .intro-ball { position: absolute; width: 34px; height: 34px; left: 50%; top: 58%; opacity: 0; filter: drop-shadow(0 0 14px rgba(190, 242, 100, 0.72)); transform: translate(-50%, -50%) scale(0.5) rotate(0deg); animation: ballFlyAndLand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.72s; }
+    @keyframes ballFlyAndLand { 0% { opacity: 1; top: 58%; transform: translate(-50%, -50%) scale(0.85) rotate(0deg); } 45% { opacity: 1; top: 30%; transform: translate(-50%, -50%) scale(1.25) rotate(180deg); } 82% { opacity: 1; top: 158px; transform: translate(-50%, -50%) scale(0.95) rotate(360deg); } 100% { opacity: 0; top: 158px; transform: translate(-50%, -50%) scale(0.4) rotate(400deg); } }
 
-    @keyframes welcomeEnter {
-      from { opacity: 0; transform: translate(-50%, -44%) scale(0.94); }
-      to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-    @keyframes welcomeSpinToBall {
-      0%   { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-      60%  { opacity: 0.9; transform: translate(-50%, -50%) rotate(220deg) scale(0.42); }
-      100% { opacity: 0; transform: translate(-50%, -50%) rotate(380deg) scale(0.08); }
-    }
-
-    .intro-racket {
-      position: absolute;
-      width: 156px;
-      height: 156px;
-      left: -170px;
-      top: 47%;
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.38));
-      animation: racketSwing 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.98s;
-    }
-    @keyframes racketSwing {
-      0%   { left: -170px; transform: rotate(-52deg); opacity: 0; }
-      38%  { left: 18%; transform: rotate(-12deg); opacity: 1; }
-      62%  { left: 36%; transform: rotate(22deg); opacity: 1; }
-      100% { left: 112%; transform: rotate(56deg); opacity: 0; }
-    }
-
-    /* Crisp vector tennis ball: flies cleanly to landing spot and fades as hero card emerges */
-    .intro-ball {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      left: 50%;
-      top: 58%;
-      opacity: 0;
-      filter: drop-shadow(0 0 14px rgba(190, 242, 100, 0.72));
-      transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
-      animation: ballFlyAndLand 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.72s;
-    }
-    @keyframes ballFlyAndLand {
-      0%   { opacity: 1; top: 58%; transform: translate(-50%, -50%) scale(0.85) rotate(0deg); }
-      45%  { opacity: 1; top: 30%; transform: translate(-50%, -50%) scale(1.25) rotate(180deg); }
-      82%  { opacity: 1; top: 158px; transform: translate(-50%, -50%) scale(0.95) rotate(360deg); }
-      100% { opacity: 0; top: 158px; transform: translate(-50%, -50%) scale(0.4) rotate(400deg); }
-    }
-
-    /* Outro Overlay ("Headed OUT for the day?") */
-    .anim-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(160deg, #064e3b 0%, #022c22 100%);
-      color: #fff;
-      z-index: 200;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-    }
-    .anim-court-lg {
-      position: relative;
-      width: 220px;
-      height: 136px;
-      border: 3px solid rgba(255,255,255,0.9);
-      border-radius: 6px;
-      margin-bottom: 22px;
-      background: rgba(255,255,255,0.06);
-    }
+    /* Outro Overlay */
+    .anim-overlay { display: none; position: fixed; inset: 0; background: linear-gradient(160deg, #064e3b 0%, #022c22 100%); color: #fff; z-index: 200; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .anim-court-lg { position: relative; width: 220px; height: 136px; border: 3px solid rgba(255,255,255,0.9); border-radius: 6px; margin-bottom: 22px; background: rgba(255,255,255,0.06); }
     .anim-court-lg::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; border-left: 2px dashed rgba(255,255,255,0.85); }
     .anim-court-lg::after { content: ''; position: absolute; top: 50%; left: 16%; right: 16%; height: 2px; background: rgba(255,255,255,0.65); }
-    .anim-ball-out {
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--lime);
-      border: 2.5px solid #064e3b;
-      top: 58px;
-      left: 16px;
-      animation: bounceOutCourt 2.2s ease-out forwards;
-    }
-    @keyframes bounceOutCourt {
-      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
-      30%  { transform: translate(75px, -34px) scale(1.15); }
-      55%  { transform: translate(145px, 14px) scale(0.95); }
-      75%  { transform: translate(195px, -22px) scale(1.05); }
-      100% { transform: translate(248px, 12px) scale(0.85); opacity: 0.9; }
-    }
+    .anim-ball-out { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--lime); border: 2.5px solid #064e3b; top: 58px; left: 16px; animation: bounceOutCourt 2.2s ease-out forwards; }
+    @keyframes bounceOutCourt { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 30% { transform: translate(75px, -34px) scale(1.15); } 55% { transform: translate(145px, 14px) scale(0.95); } 75% { transform: translate(195px, -22px) scale(1.05); } 100% { transform: translate(248px, 12px) scale(0.85); opacity: 0.9; } }
     .anim-overlay h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
     .anim-overlay p { font-size: 16px; color: var(--lime); font-weight: 700; margin-bottom: 22px; }
 
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      padding: 4px 0 8px;
-      z-index: 20;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-    }
-    nav.bottom-nav button {
-      flex: 1;
-      height: 54px;
-      padding: 6px 2px;
-      background: none;
-      border: none;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-    }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; padding: 4px 0 8px; z-index: 20; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+    nav.bottom-nav button { flex: 1; height: 54px; padding: 6px 2px; background: none; border: none; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     nav.bottom-nav button span { font-size: 20px; line-height: 1; }
     nav.bottom-nav button.active { color: var(--green); border-top: 3px solid var(--green); margin-top: -4px; }
 
@@ -412,26 +250,19 @@
   </style>
 </head>
 <body>
-  <!-- Full-Screen Edgemoor Court Launch Intro -->
+  <!-- Launch Intro -->
   <div id="launchIntro">
     <div class="intro-court-lines">
-      <div class="intro-sideline-l"></div>
-      <div class="intro-sideline-r"></div>
-      <div class="intro-service-top"></div>
-      <div class="intro-service-bot"></div>
-      <div class="intro-center"></div>
-      <div class="intro-mark-top"></div>
-      <div class="intro-mark-bot"></div>
+      <div class="intro-sideline-l"></div><div class="intro-sideline-r"></div>
+      <div class="intro-service-top"></div><div class="intro-service-bot"></div>
+      <div class="intro-center"></div><div class="intro-mark-top"></div><div class="intro-mark-bot"></div>
       <div class="intro-net"></div>
       <div class="intro-baseline-word">EDGEMOOR</div>
     </div>
-
     <div class="intro-welcome-msg">
       <h2 id="introWelcomeText">Welcome back!</h2>
       <p>Let's lock in.</p>
     </div>
-
-    <!-- Crisp High-Detail Vector Tennis Racket -->
     <svg class="intro-racket" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="30" y="102" width="12" height="44" rx="4" transform="rotate(42 36 124)" fill="#1f2937" stroke="#bef264" stroke-width="2" />
       <path d="M58 92 L78 72 M72 104 L92 84" stroke="#f9fafb" stroke-width="5" stroke-linecap="round" />
@@ -439,27 +270,18 @@
       <ellipse cx="104" cy="54" rx="34" ry="44" transform="rotate(42 104 54)" stroke="#ffffff" stroke-width="7" fill="rgba(255,255,255,0.08)" />
       <ellipse cx="104" cy="54" rx="34" ry="44" transform="rotate(42 104 54)" stroke="#bef264" stroke-width="2.5" stroke-dasharray="18 28" />
       <g clip-path="url(#racketClip)" stroke="rgba(255,255,255,0.72)" stroke-width="1.3">
-        <defs>
-          <clipPath id="racketClip">
-            <ellipse cx="104" cy="54" rx="31" ry="41" transform="rotate(42 104 54)" />
-          </clipPath>
-        </defs>
+        <defs><clipPath id="racketClip"><ellipse cx="104" cy="54" rx="31" ry="41" transform="rotate(42 104 54)" /></clipPath></defs>
         <line x1="65" y1="20" x2="145" y2="90" /><line x1="72" y1="14" x2="152" y2="84" />
         <line x1="58" y1="28" x2="138" y2="98" /><line x1="80" y1="8" x2="158" y2="76" />
-        <line x1="52" y1="36" x2="132" y2="106" />
-        <line x1="68" y1="88" x2="140" y2="16" /><line x1="76" y1="96" x2="148" y2="24" />
-        <line x1="60" y1="80" x2="132" y2="8" /><line x1="84" y1="102" x2="156" y2="30" />
-        <line x1="52" y1="72" x2="124" y2="2" />
+        <line x1="52" y1="36" x2="132" y2="106" /><line x1="68" y1="88" x2="140" y2="16" />
+        <line x1="76" y1="96" x2="148" y2="24" /><line x1="60" y1="80" x2="132" y2="8" />
+        <line x1="84" y1="102" x2="156" y2="30" /><line x1="52" y1="72" x2="124" y2="2" />
       </g>
     </svg>
-
-    <!-- Crisp Vector Tennis Ball -->
     <svg class="intro-ball" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#e4ff85" />
-          <stop offset="65%" stop-color="#bef264" />
-          <stop offset="100%" stop-color="#84cc16" />
+          <stop offset="0%" stop-color="#e4ff85" /><stop offset="65%" stop-color="#bef264" /><stop offset="100%" stop-color="#84cc16" />
         </radialGradient>
       </defs>
       <circle cx="32" cy="32" r="29" fill="url(#ballGrad)" stroke="#064e3b" stroke-width="3" />
@@ -468,11 +290,9 @@
     </svg>
   </div>
 
-  <!-- End-of-Day Outro Animation -->
+  <!-- Outro Animation -->
   <div id="outroOverlay" class="anim-overlay">
-    <div class="anim-court-lg">
-      <div class="anim-ball-out"></div>
-    </div>
+    <div class="anim-court-lg"><div class="anim-ball-out"></div></div>
     <h2>Analytics Logged!</h2>
     <p>Headed OUT for the day? 🎾</p>
     <button class="btn" style="background:var(--lime); color:#064e3b; padding:12px 24px; font-size:15px;" onclick="closeOutro()">Back to CourtDesk</button>
@@ -502,116 +322,189 @@
   </header>
 
   <div class="user-bar">
-    <div>
-      <strong>Signed in as:</strong> <span id="lockedUserName">Loading...</span>
-    </div>
-    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">ADMIN</span>
+    <div><strong>Signed in as:</strong> <span id="lockedUserName">Loading...</span></div>
+    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">MANAGER</span>
   </div>
 
   <div class="container">
     <div id="statusBanner"></div>
 
-    <!-- HOME TAB -->
+    <!-- HOME TAB (Switches between Staff Home & Andy's Manager Command Center) -->
     <section id="tab-home" class="tab-content active">
-      <div class="hero-banner wf-hero">
-        <div class="hero-text">
-          <h2 id="welcomeHeadline">Welcome back!</h2>
-          <div class="hero-sub">Let's lock in. 🎾</div>
-          <div class="hero-status" id="todayShiftPill">Checking today's shift...</div>
+      <!-- STAFF HOME -->
+      <div id="staffHomeView">
+        <div class="hero-banner wf-hero">
+          <div class="hero-text">
+            <h2 id="welcomeHeadline">Welcome back!</h2>
+            <div class="hero-sub">Let's lock in. 🎾</div>
+            <div class="hero-status" id="todayShiftPill">Checking today's shift...</div>
+          </div>
+          <div class="mini-court" aria-hidden="true"><div class="bounce-ball-in"></div></div>
         </div>
-        <div class="mini-court" aria-hidden="true">
-          <div class="bounce-ball-in"></div>
+        <div class="quick-actions wf-item wf-1">
+          <button class="qa-btn" onclick="jumpToTab('analytics')">📊 Log Analytics</button>
+          <button class="qa-btn" onclick="jumpToTab('resources')">📘 Match Rules</button>
+        </div>
+        <div class="card wf-item wf-2">
+          <h2><span>My Next 3 Shifts</span><button class="link-btn" onclick="jumpToTab('schedule')">View All →</button></h2>
+          <div id="homeMyShifts"><div class="task-sub">Loading...</div></div>
+        </div>
+        <div class="card wf-item wf-3">
+          <h2><span>Next 3 Open Shifts</span><button class="link-btn" onclick="jumpToTab('schedule')">Claim →</button></h2>
+          <div id="homeOpenShifts"><div class="task-sub">Loading...</div></div>
+        </div>
+        <div class="card wf-item wf-4">
+          <h2><span>Tasks Assigned by Andy</span><button class="link-btn" onclick="jumpToTab('checklist')">Checklist →</button></h2>
+          <div id="homeAssignedTasks"><div class="task-sub">Loading...</div></div>
         </div>
       </div>
 
-      <div class="quick-actions wf-item wf-1">
-        <button class="qa-btn" onclick="jumpToTab('analytics')">📊 Log Analytics</button>
-        <button class="qa-btn" onclick="jumpToTab('resources')">📘 Match Rules</button>
-      </div>
+      <!-- ANDY'S MANAGER HOME -->
+      <div id="adminHomeView" style="display:none;">
+        <div class="hero-banner wf-hero">
+          <div class="hero-text">
+            <h2>Good day, Andy!</h2>
+            <div class="hero-sub">Edgemoor Manager View 🎾</div>
+            <div class="hero-status on-shift" id="adminTodayDatePill">Today's Snapshot</div>
+          </div>
+          <div class="mini-court" aria-hidden="true"><div class="bounce-ball-in"></div></div>
+        </div>
 
-      <div class="card wf-item wf-2">
-        <h2>
-          <span>My Next 3 Shifts</span>
-          <button class="link-btn" onclick="jumpToTab('schedule')">View All →</button>
-        </h2>
-        <div id="homeMyShifts"><div class="task-sub">Loading...</div></div>
-      </div>
+        <a class="call-shop-btn wf-item wf-1" href="tel:3019076830">📞 Call Pro Shop (301-907-6830)</a>
 
-      <div class="card wf-item wf-3">
-        <h2>
-          <span>Next 3 Open Shifts</span>
-          <button class="link-btn" onclick="jumpToTab('schedule')">Claim →</button>
-        </h2>
-        <div id="homeOpenShifts"><div class="task-sub">Loading...</div></div>
-      </div>
+        <div class="card wf-item wf-1">
+          <h2>Today's Lineup</h2>
+          <div class="lineup-grid">
+            <div class="lineup-pill"><span class="badge badge-am">AM</span><strong id="adminTodayAmStaff">—</strong><span class="shift-meta" id="adminTodayAmTime"></span></div>
+            <div class="lineup-pill"><span class="badge badge-pm">PM</span><strong id="adminTodayPmStaff">—</strong><span class="shift-meta" id="adminTodayPmTime"></span></div>
+          </div>
+        </div>
 
-      <div class="card wf-item wf-4">
-        <h2>
-          <span>Tasks Assigned by Andy</span>
-          <button class="link-btn" onclick="jumpToTab('checklist')">Checklist →</button>
-        </h2>
-        <div id="homeAssignedTasks"><div class="task-sub">Loading...</div></div>
+        <div class="kpi-grid wf-item wf-2">
+          <div class="kpi-box" onclick="jumpToTab('checklist')" style="cursor:pointer;">
+            <div class="kpi-num" id="kpiOpenTasks">0</div>
+            <div class="kpi-label">Open Tasks Assigned</div>
+          </div>
+          <div class="kpi-box" onclick="jumpToTab('checklist')" style="cursor:pointer;">
+            <div class="kpi-num" id="kpiChecklistDone">0/7</div>
+            <div class="kpi-label">Daily Ops Checked</div>
+          </div>
+        </div>
+
+        <!-- Expandable Court Analytics Card -->
+        <div class="card wf-item wf-3" id="adminAnalyticsCard">
+          <div style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="toggleAnalyticsExpand()">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="donut-ring" id="adminDonutRing" style="--pct: 0%; width:64px; height:64px;">
+                <div class="donut-hole" id="adminDonutText" style="width:46px; height:46px; font-size:13px;">--%</div>
+              </div>
+              <div>
+                <div style="font-size:15px; font-weight:800; color:var(--green);">Latest Court Utilization</div>
+                <div class="shift-meta" id="adminAnalyticsSub">Tap to expand details &amp; history</div>
+              </div>
+            </div>
+            <span id="analyticsExpandArrow" style="font-size:18px; color:var(--green);">▾</span>
+          </div>
+
+          <div class="analytics-expand-box" id="adminAnalyticsExpand">
+            <div class="pill-tabs">
+              <button class="pill-tab active" onclick="renderAdminAnalyticsRange(1, this)">Yesterday</button>
+              <button class="pill-tab" onclick="renderAdminAnalyticsRange(3, this)">Last 3 Days</button>
+              <button class="pill-tab" onclick="renderAdminAnalyticsRange(7, this)">Last 7 Days</button>
+            </div>
+            <div id="adminAnalyticsDetails"></div>
+          </div>
+        </div>
+
+        <!-- Quick Assign Task Box on Andy's Home -->
+        <div class="card admin-panel wf-item wf-4">
+          <h2>Assign a Task</h2>
+          <div class="form-group">
+            <label>Assign To</label>
+            <select id="adminHomeAssignTo"></select>
+          </div>
+          <div class="filter-row" style="margin-bottom:0;">
+            <div class="form-group" style="flex:1;">
+              <label>Timing / Urgency</label>
+              <select id="adminHomeAssignTiming">
+                <option value="Do Today / Specific Shift">Do Today / Specific Shift</option>
+                <option value="Plan Ahead (Down the Road)">Plan Ahead (Down the Road)</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label>Due Date / Note</label>
+              <input type="text" id="adminHomeAssignDue" placeholder="e.g., Today or Fri" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>What's the task?</label>
+            <input type="text" id="adminHomeAssignLabel" placeholder="e.g., Sweep Court 4 or restock Wilson cans" />
+          </div>
+          <button id="adminHomeAssignBtn" class="btn" style="width:100%;" onclick="submitAssignedTask('home')">+ Assign Task</button>
+        </div>
       </div>
     </section>
 
     <!-- SCHEDULE TAB -->
     <section id="tab-schedule" class="tab-content">
       <div class="filter-row">
-        <select id="monthFilter" onchange="renderShifts()">
-          <option value="ALL">All Upcoming Dates</option>
-        </select>
+        <select id="monthFilter" onchange="renderShifts()"><option value="ALL">All Upcoming Dates</option></select>
         <select id="shiftFilter" onchange="renderShifts()">
           <option value="ALL">All Shifts</option>
           <option value="MINE">My Shifts</option>
           <option value="OPEN">Open / Needs Cover</option>
         </select>
+        <select id="staffFilter" style="display:none;" onchange="renderShifts()"><option value="ALL">All Staff</option></select>
       </div>
-      <div id="shiftsContainer">
-        <div class="card">Loading shifts...</div>
-      </div>
+      <div id="shiftsContainer"><div class="card">Loading shifts...</div></div>
     </section>
 
-    <!-- CHECKLIST TAB -->
+    <!-- CHECKLIST / TASKS TAB -->
     <section id="tab-checklist" class="tab-content">
       <div id="adminTaskPanel" class="card admin-panel" style="display:none;">
         <h2>Assign Task</h2>
-        <div class="form-group">
-          <label>Assign To</label>
-          <select id="assignToSelect"></select>
+        <div class="form-group"><label>Assign To</label><select id="assignToSelect"></select></div>
+        <div class="filter-row" style="margin-bottom:0;">
+          <div class="form-group" style="flex:1;">
+            <label>Timing / Urgency</label>
+            <select id="assignShiftType">
+              <option value="Do Today / Specific Shift">Do Today / Specific Shift</option>
+              <option value="Plan Ahead (Down the Road)">Plan Ahead (Down the Road)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;"><label>Due Date (Optional)</label><input type="text" id="assignDueDate" placeholder="e.g., Sunday" /></div>
         </div>
-        <div class="form-group">
-          <label>When</label>
-          <select id="assignShiftType">
-            <option value="On-Shift">On-Shift</option>
-            <option value="Off-Shift">Off-Shift</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Task Description</label>
-          <input type="text" id="assignTaskLabel" placeholder="e.g., Send August availabilities by Sunday" />
-        </div>
-        <div class="form-group">
-          <label>Due Date / Note (Optional)</label>
-          <input type="text" id="assignDueDate" placeholder="e.g., Sunday" />
-        </div>
-        <button id="assignTaskBtn" class="btn" style="width:100%;" onclick="submitAssignedTask()">+ Add Task to Agenda</button>
+        <div class="form-group"><label>Task Description</label><input type="text" id="assignTaskLabel" placeholder="e.g., Send August availabilities by Sunday" /></div>
+        <button id="assignTaskBtn" class="btn" style="width:100%;" onclick="submitAssignedTask('checklist')">+ Add Task to Agenda</button>
       </div>
 
-      <div class="card">
+      <!-- Andy's Grouped Open Tasks by Employee -->
+      <div id="adminTeamTasksCard" class="card" style="display:none;">
+        <h2>Team Open Tasks</h2>
+        <div id="adminTeamTasksContainer"></div>
+      </div>
+
+      <!-- Staff Assigned Tasks -->
+      <div id="staffAssignedTasksCard" class="card">
         <h2>Assigned Tasks</h2>
         <div id="assignedTasksContainer"></div>
       </div>
 
-      <div id="shiftChecklistWrapper">
-        <div id="amChecklistCard" class="card">
-          <h2>AM Shift Checklist</h2>
-          <div id="amChecklistContainer"></div>
+      <!-- Andy's Daily Ops Checklist with Day History Toggle -->
+      <div id="adminOpsHistoryCard" class="card" style="display:none;">
+        <h2>Daily Shop Operations</h2>
+        <div class="pill-tabs">
+          <button class="pill-tab active" onclick="renderAdminChecklistHistory(0, this)">Today</button>
+          <button class="pill-tab" onclick="renderAdminChecklistHistory(1, this)">Yesterday</button>
+          <button class="pill-tab" onclick="renderAdminChecklistHistory(2, this)">2 Days Ago</button>
         </div>
+        <div id="adminChecklistHistoryContainer"></div>
+      </div>
 
-        <div id="pmChecklistCard" class="card">
-          <h2>PM Shift Checklist</h2>
-          <div id="pmChecklistContainer"></div>
-        </div>
+      <!-- Staff Daily Checklists -->
+      <div id="shiftChecklistWrapper">
+        <div id="amChecklistCard" class="card"><h2>AM Shift Checklist</h2><div id="amChecklistContainer"></div></div>
+        <div id="pmChecklistCard" class="card"><h2>PM Shift Checklist</h2><div id="pmChecklistContainer"></div></div>
       </div>
 
       <div id="offShiftNotice" class="card" style="display:none; text-align:center; padding:20px;">
@@ -624,9 +517,7 @@
     <!-- ANALYTICS TAB -->
     <section id="tab-analytics" class="tab-content">
       <div class="donut-card">
-        <div class="donut-ring" id="liveDonutRing" style="--pct: 0%;">
-          <div class="donut-hole" id="liveDonutText">--%</div>
-        </div>
+        <div class="donut-ring" id="liveDonutRing" style="--pct: 0%;"><div class="donut-hole" id="liveDonutText">--%</div></div>
         <div class="donut-info">
           <div class="donut-title" id="liveUtilHeadline">Court Utilization</div>
           <div class="donut-pills">
@@ -635,117 +526,95 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <h2>End-of-Day Court Analytics</h2>
-        <div class="form-group">
-          <label>Date</label>
-          <input type="date" id="analyticsDate" />
-        </div>
-
-        <div class="form-group">
-          <label>0 Courts Available (Full)</label>
-          <div id="range0List" class="range-list"></div>
-          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range0List')">+ Add Range</button>
-        </div>
-
-        <div class="form-group">
-          <label>2+ Courts Available</label>
-          <div id="range2List" class="range-list"></div>
-          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range2List')">+ Add Range</button>
-        </div>
-
-        <div class="form-group">
-          <label>4+ Courts Available</label>
-          <div id="range4List" class="range-list"></div>
-          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range4List')">+ Add Range</button>
-        </div>
-
-        <div class="form-group">
-          <label>6+ Courts Available</label>
-          <div id="range6List" class="range-list"></div>
-          <button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range6List')">+ Add Range</button>
-        </div>
-
+        <div class="form-group"><label>Date</label><input type="date" id="analyticsDate" /></div>
+        <div class="form-group"><label>0 Courts Available (Full)</label><div id="range0List" class="range-list"></div><button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range0List')">+ Add Range</button></div>
+        <div class="form-group"><label>2+ Courts Available</label><div id="range2List" class="range-list"></div><button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range2List')">+ Add Range</button></div>
+        <div class="form-group"><label>4+ Courts Available</label><div id="range4List" class="range-list"></div><button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range4List')">+ Add Range</button></div>
+        <div class="form-group"><label>6+ Courts Available</label><div id="range6List" class="range-list"></div><button type="button" class="btn btn-outline btn-sm" style="color:var(--green); border-color:var(--green);" onclick="addTimeRange('range6List')">+ Add Range</button></div>
         <div class="filter-row">
-          <div class="form-group" style="flex:1;">
-            <label>Total Hours Available</label>
-            <input type="number" step="0.25" id="hoursAvail" placeholder="e.g., 84" oninput="updateLiveUtilization()" />
-          </div>
-          <div class="form-group" style="flex:1;">
-            <label>Total Hours Used</label>
-            <input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" oninput="updateLiveUtilization()" />
-          </div>
+          <div class="form-group" style="flex:1;"><label>Total Hours Available</label><input type="number" step="0.25" id="hoursAvail" placeholder="e.g., 84" oninput="updateLiveUtilization()" /></div>
+          <div class="form-group" style="flex:1;"><label>Total Hours Used</label><input type="number" step="0.25" id="hoursUsed" placeholder="e.g., 63" oninput="updateLiveUtilization()" /></div>
         </div>
-
-        <div class="form-group">
-          <label>Weather & Notes</label>
-          <textarea id="analyticsNotes" rows="2" placeholder="Rain delay, tournament, etc."></textarea>
-        </div>
-
+        <div class="form-group"><label>Weather &amp; Notes</label><textarea id="analyticsNotes" rows="2" placeholder="Rain delay, tournament, etc."></textarea></div>
         <button id="submitAnalyticsBtn" class="btn" style="width:100%;" onclick="submitAnalytics()">Log Court Report</button>
       </div>
     </section>
 
     <!-- RESOURCES TAB -->
     <section id="tab-resources" class="tab-content">
-      <div class="card">
-        <h2>Match Day Procedures (April 2026)</h2>
-        <h3>1. Before the Match — Setup</h3>
-        <ul class="resource-list">
-          <li>Place the appropriate welcome sign at the top of the locker room stairs to greet the visiting team.</li>
-          <li>Retrieve warm-up balls from the tennis pros on <strong>Courts 7 and 8</strong>. For ladies matches, place practice balls just outside Court 3. <em>(Seniors do not require warm-up balls.)</em></li>
-          <li>Pull one can of <strong>Wilson Championship</strong> balls per court in use and clearly number each can (keep extra cans for tiebreakers).</li>
-          <li>Ball numbering: <strong>Seniors:</strong> 1, 2, 3 &nbsp;|&nbsp; <strong>Ladies:</strong> 1, 2, 3, 4, 1.</li>
-        </ul>
-
-        <h3>2. During the Match — Pro Shop Conduct</h3>
-        <ul class="resource-list">
-          <li>Remain in or near the pro shop as much as possible; avoid unnecessary court traffic.</li>
-          <li>Distribute tiebreaker balls upon request and keep noise levels low.</li>
-          <li>Record court completion times as each match finishes on the court sheet.</li>
-        </ul>
-
-        <h3>3. Tracking Court Completion</h3>
-        <ul class="resource-list">
-          <li>Record the court number and completion time on the court sheet as each match finishes.</li>
-          <li>Note any tiebreakers and additional cans used.</li>
-          <li>Transfer court sheet data to the spreadsheet after the match.</li>
-        </ul>
-
-        <h3>4. After the Match — Billing (Authorized Staff Only)</h3>
-        <ul class="resource-list">
-          <li>Tally total cans used (including tiebreakers).</li>
-          <li>Post all charges to the <strong>Edgemoor Club</strong> account in Jonas Encore with member/account, date, and clear description.</li>
-          <li>Update the spreadsheet with the final ball count.</li>
-        </ul>
+      <!-- Compact Version for Andy -->
+      <div id="adminResourcesView" style="display:none;">
+        <div class="card">
+          <h2>Quick Reference</h2>
+          <p class="task-sub" style="margin-bottom:8px;">Condensed manager cheat-sheet.</p>
+          <ul class="resource-list">
+            <li><strong>Pro Shop Line:</strong> <a href="tel:3019076830" style="color:var(--green); font-weight:700;">301-907-6830</a></li>
+            <li><strong>Time Limits:</strong> Singles 1 hr &bull; Doubles 1.5 hrs</li>
+            <li><strong>Match Ball #s:</strong> Seniors 1, 2, 3 &bull; Ladies 1, 2, 3, 4, 1</li>
+            <li><strong>Guests:</strong> Mark G / HG on both sheets (3 spots); weekends before noon need 2+ members.</li>
+            <li><strong>Warm-ups:</strong> Courts 7 &amp; 8 (place outside Court 3 for Ladies).</li>
+          </ul>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Court Sheet Quick Rules</h2>
-        <div class="rule-grid">
-          <div class="rule-box do">
-            <h3 style="margin-top:0; color:#15803d;">DO</h3>
-            <ul class="resource-list">
-              <li><strong>Time limits:</strong> Singles = 1 hour &nbsp;|&nbsp; Doubles (4 ppl) = 1.5 hours.</li>
-              <li>Use the arrow to indicate time clearly &amp; neatly.</li>
-              <li>At least 2 players must be physically present before assigning a court (arriving 5–10 min early max).</li>
-              <li>Confirm all players are members before assigning a court.</li>
-              <li><strong>Guests:</strong> Mark as <strong>G</strong> (Guest) or <strong>HG</strong> (House Guest), add full names to both sheets (3 required spots).</li>
-              <li>Check court availability physically before assigning (do not rely only on the sheet).</li>
-              <li><strong>Before noon on weekends/holidays:</strong> Guests need at least 2 members; juniors need at least 1 adult present.</li>
-              <li><strong>Priority rules:</strong> Adults generally have priority over juniors; label all juniors as <strong>"Jr"</strong>.</li>
-            </ul>
-          </div>
-          <div class="rule-box dont">
-            <h3 style="margin-top:0; color:#b91c1c;">DON'T</h3>
-            <ul class="resource-list">
-              <li>Do not sign players in more than 5–10 minutes early (never 30–60 minutes early).</li>
-              <li>Do not allow members to leave the area while waiting for a court.</li>
-              <li>Do not leave the shop unattended.</li>
-              <li>No food allowed in the shop.</li>
-              <li>Do not assign a court that is currently in use.</li>
-            </ul>
+      <!-- Full Version for Staff -->
+      <div id="staffResourcesView">
+        <div class="card">
+          <h2>Match Day Procedures (April 2026)</h2>
+          <h3>1. Before the Match — Setup</h3>
+          <ul class="resource-list">
+            <li>Place the appropriate welcome sign at the top of the locker room stairs to greet the visiting team.</li>
+            <li>Retrieve warm-up balls from the tennis pros on <strong>Courts 7 and 8</strong>. For ladies matches, place practice balls just outside Court 3. <em>(Seniors do not require warm-up balls.)</em></li>
+            <li>Pull one can of <strong>Wilson Championship</strong> balls per court in use and clearly number each can (keep extra cans for tiebreakers).</li>
+            <li>Ball numbering: <strong>Seniors:</strong> 1, 2, 3 &nbsp;|&nbsp; <strong>Ladies:</strong> 1, 2, 3, 4, 1.</li>
+          </ul>
+          <h3>2. During the Match — Pro Shop Conduct</h3>
+          <ul class="resource-list">
+            <li>Remain in or near the pro shop as much as possible; avoid unnecessary court traffic.</li>
+            <li>Distribute tiebreaker balls upon request and keep noise levels low.</li>
+            <li>Record court completion times as each match finishes on the court sheet.</li>
+          </ul>
+          <h3>3. Tracking Court Completion</h3>
+          <ul class="resource-list">
+            <li>Record the court number and completion time on the court sheet as each match finishes.</li>
+            <li>Note any tiebreakers and additional cans used.</li>
+            <li>Transfer court sheet data to the spreadsheet after the match.</li>
+          </ul>
+          <h3>4. After the Match — Billing (Authorized Staff Only)</h3>
+          <ul class="resource-list">
+            <li>Tally total cans used (including tiebreakers).</li>
+            <li>Post all charges to the <strong>Edgemoor Club</strong> account in Jonas Encore with member/account, date, and clear description.</li>
+            <li>Update the spreadsheet with the final ball count.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Court Sheet Quick Rules</h2>
+          <div class="rule-grid">
+            <div class="rule-box do">
+              <h3 style="margin-top:0; color:#15803d;">DO</h3>
+              <ul class="resource-list">
+                <li><strong>Time limits:</strong> Singles = 1 hour &nbsp;|&nbsp; Doubles (4 ppl) = 1.5 hours.</li>
+                <li>Use the arrow to indicate time clearly &amp; neatly.</li>
+                <li>At least 2 players must be physically present before assigning a court (arriving 5–10 min early max).</li>
+                <li>Confirm all players are members before assigning a court.</li>
+                <li><strong>Guests:</strong> Mark as <strong>G</strong> (Guest) or <strong>HG</strong> (House Guest), add full names to both sheets (3 required spots).</li>
+                <li>Check court availability physically before assigning (do not rely only on the sheet).</li>
+                <li><strong>Before noon on weekends/holidays:</strong> Guests need at least 2 members; juniors need at least 1 adult present.</li>
+                <li><strong>Priority rules:</strong> Adults generally have priority over juniors; label all juniors as <strong>"Jr"</strong>.</li>
+              </ul>
+            </div>
+            <div class="rule-box dont">
+              <h3 style="margin-top:0; color:#b91c1c;">DON'T</h3>
+              <ul class="resource-list">
+                <li>Do not sign players in more than 5–10 minutes early (never 30–60 minutes early).</li>
+                <li>Do not allow members to leave the area while waiting for a court.</li>
+                <li>Do not leave the shop unattended.</li>
+                <li>No food allowed in the shop.</li>
+                <li>Do not assign a court that is currently in use.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
