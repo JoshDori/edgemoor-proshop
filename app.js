@@ -3,18 +3,24 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxT5uvTSLCIrBD5vrhRvLml
 const params = new URLSearchParams(window.location.search);
 const IS_DEV_MODE = params.get('dev') === '1';
 const COVER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-const CACHE_KEY = 'courtdesk_cache_v1';
+const CACHE_KEY = 'courtdesk_cache_v2';
 
 let state = {
   staff: [],
   shifts: [],
   checklist: [],
+  checklistHistory: [],
+  analyticsHistory: [],
   assignedTasks: [],
   adminUsers: ['Andy Orban'],
   currentUser: ''
 };
 
-// Generates a 180x180 PNG apple-touch-icon: tennis court + tennis ball with a carved-out "C"
+function isAdminUser() {
+  return state.adminUsers.includes(state.currentUser);
+}
+
+// Generates a 180x180 PNG apple-touch-icon
 function generatePngAppIcon() {
   try {
     const canvas = document.createElement('canvas');
@@ -62,13 +68,11 @@ function generatePngAppIcon() {
     ctx.arc(90, 90, 22, 0.65, Math.PI * 2 - 0.65);
     ctx.stroke();
 
-    const pngUrl = canvas.toDataURL('image/png');
     const link = document.getElementById('appleTouchIcon');
-    if (link) link.href = pngUrl;
+    if (link) link.href = canvas.toDataURL('image/png');
   } catch (e) {}
 }
 
-// Instant cache read so the app never sits blank on launch
 function hydrateFromCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
@@ -77,10 +81,12 @@ function hydrateFromCache() {
     state.staff = data.staff || [];
     state.shifts = data.shifts || [];
     state.checklist = data.checklist || [];
+    state.checklistHistory = data.checklistHistory || [];
+    state.analyticsHistory = data.analyticsHistory || [];
     state.assignedTasks = data.assignedTasks || [];
     if (data.adminUsers) state.adminUsers = data.adminUsers;
     setupLockedIdentity();
-    populateMonthFilter();
+    populateFilters();
     renderAll();
     return true;
   } catch (e) {
@@ -94,6 +100,8 @@ function saveToCache(data) {
       staff: data.staff || [],
       shifts: data.shifts || [],
       checklist: data.checklist || [],
+      checklistHistory: data.checklistHistory || [],
+      analyticsHistory: data.analyticsHistory || [],
       assignedTasks: data.assignedTasks || [],
       adminUsers: data.adminUsers || ['Andy Orban'],
       ts: Date.now()
@@ -115,16 +123,11 @@ function playLaunchIntro() {
   overlay.style.display = 'block';
   overlay.classList.remove('fade-out');
 
-  // At ~2.85s the crisp vector ball lands at the top -> hero card emerges from that spot & waterfall cascades down
   setTimeout(() => {
     document.body.classList.add('waterfall-active');
     overlay.classList.add('fade-out');
-    setTimeout(() => {
-      overlay.style.display = 'none';
-    }, 420);
-    setTimeout(() => {
-      document.body.classList.remove('waterfall-active');
-    }, 1750);
+    setTimeout(() => { overlay.style.display = 'none'; }, 420);
+    setTimeout(() => { document.body.classList.remove('waterfall-active'); }, 1750);
   }, 2850);
 }
 
@@ -154,22 +157,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (urlUser) localStorage.setItem('proshop_user', urlUser);
   state.currentUser = localStorage.getItem('proshop_user') || '';
 
-  // 1. Render instantly from localStorage cache (0ms!)
   hydrateFromCache();
-
-  // 2. Play the crisp 3-second intro while fresh data loads silently in the background
   if (state.currentUser) playLaunchIntro();
-
-  // 3. Background sync with Google Sheets
   loadData(false);
 });
 
-function showBanner(msg, isError = false) {
+function showBanner(msg, isError = false, durationMs = 4500) {
   const b = document.getElementById('statusBanner');
   b.textContent = msg;
   b.className = isError ? 'banner-err' : 'banner-ok';
   b.style.display = 'block';
-  setTimeout(() => { b.style.display = 'none'; }, 4000);
+  clearTimeout(window._bannerTimer);
+  window._bannerTimer = setTimeout(() => { b.style.display = 'none'; }, durationMs);
 }
 
 function switchTab(tabName, btnEl) {
@@ -201,12 +200,14 @@ async function loadData(manualSync = false) {
     state.staff = data.staff || [];
     state.shifts = data.shifts || [];
     state.checklist = data.checklist || [];
+    state.checklistHistory = data.checklistHistory || [];
+    state.analyticsHistory = data.analyticsHistory || [];
     state.assignedTasks = data.assignedTasks || [];
     if (data.adminUsers) state.adminUsers = data.adminUsers;
 
     saveToCache(data);
     setupLockedIdentity();
-    populateMonthFilter();
+    populateFilters();
     renderAll();
 
     if (manualSync) showBanner('Synced with Google Sheets!');
@@ -218,22 +219,28 @@ async function loadData(manualSync = false) {
 }
 
 function renderAll() {
+  updateAdminUI();
   renderHome();
+  renderAdminHome();
   renderShifts();
   renderChecklist();
   renderAssignedTasks();
+  renderAdminTeamTasks();
+  renderAdminChecklistHistory(0);
 }
 
 function setupLockedIdentity() {
   const assignSel = document.getElementById('assignToSelect');
+  const adminHomeAssignSel = document.getElementById('adminHomeAssignTo');
   const initialSel = document.getElementById('initialUserSelect');
   const devBar = document.getElementById('devBar');
   const devSel = document.getElementById('devPreviewSelect');
   const names = state.staff.map(s => s.fullName);
 
-  assignSel.innerHTML =
-    `<option value="ALL">📢 Everyone (Individual Checklist)</option>` +
+  const assignOptions = `<option value="ALL">📢 Everyone (Individual Task)</option>` +
     names.map(n => `<option value="${n}">${n}</option>`).join('');
+  if (assignSel) assignSel.innerHTML = assignOptions;
+  if (adminHomeAssignSel) adminHomeAssignSel.innerHTML = assignOptions;
 
   const allUsers = [...names];
   state.adminUsers.forEach(a => {
@@ -267,7 +274,7 @@ function setupLockedIdentity() {
 function onDevPreviewChange() {
   state.currentUser = document.getElementById('devPreviewSelect').value;
   document.getElementById('lockedUserName').textContent = state.currentUser;
-  updateAdminUI();
+  populateFilters();
   renderAll();
 }
 
@@ -278,23 +285,37 @@ function lockUserIdentity() {
   localStorage.setItem('proshop_user', chosen);
   document.getElementById('lockedUserName').textContent = chosen;
   document.getElementById('loginModal').style.display = 'none';
-  updateAdminUI();
+  populateFilters();
   renderAll();
   playLaunchIntro();
 }
 
 function updateAdminUI() {
-  const isAdmin = state.adminUsers.includes(state.currentUser);
-  document.getElementById('adminBadge').style.display = isAdmin ? 'inline-block' : 'none';
-  document.getElementById('adminTaskPanel').style.display = (isAdmin || IS_DEV_MODE) ? 'block' : 'none';
+  const admin = isAdminUser();
+  document.getElementById('adminBadge').style.display = admin ? 'inline-block' : 'none';
+
+  // Home View switch
+  document.getElementById('staffHomeView').style.display = admin ? 'none' : 'block';
+  document.getElementById('adminHomeView').style.display = admin ? 'block' : 'none';
+
+  // Schedule filters switch (Andy gets employee dropdown instead of "My Shifts")
+  document.getElementById('shiftFilter').style.display = admin ? 'none' : 'block';
+  document.getElementById('staffFilter').style.display = admin ? 'block' : 'none';
+
+  // Checklist view switch
+  document.getElementById('adminTaskPanel').style.display = (admin || IS_DEV_MODE) ? 'block' : 'none';
+  document.getElementById('adminTeamTasksCard').style.display = admin ? 'block' : 'none';
+  document.getElementById('adminOpsHistoryCard').style.display = admin ? 'block' : 'none';
+  document.getElementById('staffAssignedTasksCard').style.display = admin ? 'none' : 'block';
+
+  // Resources switch (compact for Andy)
+  document.getElementById('adminResourcesView').style.display = admin ? 'block' : 'none';
+  document.getElementById('staffResourcesView').style.display = admin ? 'none' : 'block';
 }
 
 function getTodayStr() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function isUserOnShiftToday(slotFilter) {
@@ -308,6 +329,153 @@ function isUserOnShiftToday(slotFilter) {
   });
 }
 
+// ==========================================================
+// ANDY'S MANAGER HOME RENDERERS
+// ==========================================================
+function renderAdminHome() {
+  const todayStr = getTodayStr();
+  const todayAm = state.shifts.find(s => s.dateStr === todayStr && s.slot === 'AM');
+  const todayPm = state.shifts.find(s => s.dateStr === todayStr && s.slot === 'PM');
+
+  const dPill = document.getElementById('adminTodayDatePill');
+  if (dPill) dPill.textContent = new Date().toLocaleDateString('default', { weekday: 'short', month: 'short', day: 'numeric' });
+
+  document.getElementById('adminTodayAmStaff').textContent = todayAm ? (todayAm.staff || 'OPEN') : 'No AM Shift';
+  document.getElementById('adminTodayAmTime').textContent = todayAm ? todayAm.time : '';
+  document.getElementById('adminTodayPmStaff').textContent = todayPm ? (todayPm.staff || 'OPEN') : 'No PM Shift';
+  document.getElementById('adminTodayPmTime').textContent = todayPm ? todayPm.time : '';
+
+  const openTasksCount = state.assignedTasks.filter(t => !t.done).length;
+  const doneChecklistCount = state.checklist.filter(t => t.done).length;
+  document.getElementById('kpiOpenTasks').textContent = openTasksCount;
+  document.getElementById('kpiChecklistDone').textContent = `${doneChecklistCount}/${state.checklist.length || 7}`;
+
+  // Analytics Snapshot Donut
+  const latest = state.analyticsHistory[0];
+  const ring = document.getElementById('adminDonutRing');
+  const ringText = document.getElementById('adminDonutText');
+  const sub = document.getElementById('adminAnalyticsSub');
+
+  if (latest) {
+    ring.style.setProperty('--pct', latest.pct + '%');
+    ringText.textContent = latest.pct + '%';
+    sub.textContent = `${latest.displayDate} • Tap to expand & view 3/7 days`;
+  } else {
+    ring.style.setProperty('--pct', '0%');
+    ringText.textContent = '--%';
+    sub.textContent = 'No analytics logged yet';
+  }
+
+  renderAdminAnalyticsRange(1);
+}
+
+function toggleAnalyticsExpand() {
+  const box = document.getElementById('adminAnalyticsExpand');
+  const arrow = document.getElementById('analyticsExpandArrow');
+  box.classList.toggle('open');
+  arrow.textContent = box.classList.contains('open') ? '▴' : '▾';
+}
+
+function renderAdminAnalyticsRange(days, btnEl) {
+  if (btnEl) {
+    btnEl.parentElement.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  const container = document.getElementById('adminAnalyticsDetails');
+  const items = state.analyticsHistory.slice(0, days);
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="task-sub">No court analytics logged yet.</div>';
+    return;
+  }
+
+  if (days === 1) {
+    const a = items[0];
+    container.innerHTML = `
+      <div class="analytics-mini-row"><span><strong>Date</strong></span><span>${a.displayDate}</span></div>
+      <div class="analytics-mini-row"><span><strong>Utilization</strong></span><span>${a.pct}% (${a.hoursUsed} / ${a.hoursAvail} hrs)</span></div>
+      <div class="analytics-mini-row"><span><strong>0 Courts Avail</strong></span><span>${a.range0}</span></div>
+      <div class="analytics-mini-row"><span><strong>2+ Courts Avail</strong></span><span>${a.range2Plus}</span></div>
+      <div class="analytics-mini-row"><span><strong>4+ Courts Avail</strong></span><span>${a.range4Plus}</span></div>
+      <div class="analytics-mini-row"><span><strong>6+ Courts Avail</strong></span><span>${a.range6Plus}</span></div>
+      ${a.notes ? `<div class="task-sub" style="margin-top:8px;"><strong>Notes:</strong> ${a.notes}</div>` : ''}
+    `;
+  } else {
+    container.innerHTML = items.map(a => `
+      <div class="analytics-mini-row">
+        <span><strong>${a.displayDate}</strong></span>
+        <span><strong>${a.pct}%</strong> &bull; ${a.hoursUsed}/${a.hoursAvail} hrs</span>
+      </div>
+    `).join('');
+  }
+}
+
+function renderAdminTeamTasks() {
+  const container = document.getElementById('adminTeamTasksContainer');
+  if (!container) return;
+
+  const staffNames = state.staff.map(s => s.fullName);
+  if (staffNames.length === 0) {
+    container.innerHTML = '<div class="task-sub">No staff found.</div>';
+    return;
+  }
+
+  container.innerHTML = staffNames.map(name => {
+    const tasks = state.assignedTasks.filter(t => !t.done && t.assignedTo === name);
+    if (tasks.length === 0) {
+      return `<div class="empty-staff-box"><span>${name} has no open tasks!</span><span>🏖️</span></div>`;
+    }
+    return `
+      <div style="margin-bottom:12px;">
+        <h3 style="margin:6px 0; color:var(--green);">${name} (${tasks.length})</h3>
+        ${tasks.map(t => {
+          const isPlan = t.shiftType.toLowerCase().includes('plan');
+          return `
+            <div class="task-row">
+              <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
+              <div>
+                <div class="task-label">
+                  <span class="badge ${isPlan ? 'badge-plan' : 'badge-today'}">${isPlan ? 'Plan Ahead' : 'Today'}</span>
+                  ${t.label}
+                </div>
+                <div class="task-sub">${t.dueDate ? 'Due: ' + t.dueDate : 'No due date'}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAdminChecklistHistory(dayIndex, btnEl) {
+  if (btnEl) {
+    btnEl.parentElement.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  const container = document.getElementById('adminChecklistHistoryContainer');
+  if (!container) return;
+
+  const dayObj = state.checklistHistory[dayIndex];
+  if (!dayObj || !dayObj.tasks) {
+    container.innerHTML = '<div class="task-sub">No checklist data recorded for this day.</div>';
+    return;
+  }
+
+  container.innerHTML = dayObj.tasks.map(t => `
+    <div class="task-row">
+      <div style="font-size:18px;">${t.done ? '✅' : '⬜'}</div>
+      <div>
+        <div class="task-label ${t.done ? 'done' : ''}"><strong>[${t.phase}]</strong> ${t.label}</div>
+        <div class="task-sub">${t.done ? `Checked by ${t.by} at ${t.time}` : 'Not checked off'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==========================================================
+// STAFF HOME RENDERER
+// ==========================================================
 function renderHome() {
   const firstName = state.currentUser ? state.currentUser.split(' ')[0] : 'there';
   document.getElementById('welcomeHeadline').textContent = `Welcome back, ${firstName}!`;
@@ -317,18 +485,10 @@ function renderHome() {
   const pill = document.getElementById('todayShiftPill');
   pill.classList.remove('on-shift');
 
-  if (todayAm && todayPm) {
-    pill.textContent = '📍 On AM & PM Shift Today';
-    pill.classList.add('on-shift');
-  } else if (todayAm) {
-    pill.textContent = '📍 On AM Shift Today';
-    pill.classList.add('on-shift');
-  } else if (todayPm) {
-    pill.textContent = '📍 On PM Shift Today';
-    pill.classList.add('on-shift');
-  } else {
-    pill.textContent = '🏖️ Off Shift Today';
-  }
+  if (todayAm && todayPm) { pill.textContent = '📍 On AM & PM Shift Today'; pill.classList.add('on-shift'); }
+  else if (todayAm) { pill.textContent = '📍 On AM Shift Today'; pill.classList.add('on-shift'); }
+  else if (todayPm) { pill.textContent = '📍 On PM Shift Today'; pill.classList.add('on-shift'); }
+  else { pill.textContent = '🏖️ Off Shift Today'; }
 
   const me = state.currentUser.toLowerCase();
   const myNext = state.shifts.filter(s => me && s.staff.toLowerCase().indexOf(me) !== -1).slice(0, 3);
@@ -342,15 +502,7 @@ function renderHome() {
       const btn = locked
         ? `<button class="btn" disabled>Request Sent</button>`
         : `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
-      return `
-        <div class="mini-shift-row">
-          <div>
-            <div><span class="badge ${slotBadge}">${s.slot}</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div>
-            <div class="shift-meta">${s.time}</div>
-          </div>
-          <div>${btn}</div>
-        </div>
-      `;
+      return `<div class="mini-shift-row"><div><div><span class="badge ${slotBadge}">${s.slot}</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div><div class="shift-meta">${s.time}</div></div><div>${btn}</div></div>`;
     }).join('');
   }
 
@@ -361,43 +513,33 @@ function renderHome() {
   } else {
     openContainer.innerHTML = openNext.map(s => {
       const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
-      return `
-        <div class="mini-shift-row">
-          <div>
-            <div><span class="badge ${slotBadge}">${s.slot}</span><span class="badge badge-open">OPEN</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div>
-            <div class="shift-meta">${s.time}</div>
-          </div>
-          <div><button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim</button></div>
-        </div>
-      `;
+      return `<div class="mini-shift-row"><div><div><span class="badge ${slotBadge}">${s.slot}</span><span class="badge badge-open">OPEN</span><strong>${s.day ? s.day + ', ' : ''}${s.displayDate}</strong></div><div class="shift-meta">${s.time}</div></div><div><button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim</button></div></div>`;
     }).join('');
   }
 
-  const isAdmin = state.adminUsers.includes(state.currentUser);
-  const tasks = state.assignedTasks.filter(t => {
-    if (t.done) return false;
-    if (isAdmin || IS_DEV_MODE) return true;
-    return t.assignedTo === state.currentUser || !t.assignedTo;
-  });
+  const tasks = state.assignedTasks.filter(t => !t.done && (t.assignedTo === state.currentUser || !t.assignedTo));
   const taskContainer = document.getElementById('homeAssignedTasks');
   if (tasks.length === 0) {
     taskContainer.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
   } else {
-    taskContainer.innerHTML = tasks.map(t => `
-      <div class="task-row" id="home-task-row-${t.id}">
-        <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
-        <div>
-          <div class="task-label"><strong>[${t.shiftType}]</strong> ${t.label}</div>
-          <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
+    taskContainer.innerHTML = tasks.map(t => {
+      const isPlan = t.shiftType.toLowerCase().includes('plan');
+      return `
+        <div class="task-row" id="home-task-row-${t.id}">
+          <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
+          <div>
+            <div class="task-label"><span class="badge ${isPlan ? 'badge-plan' : 'badge-today'}">${isPlan ? 'Plan Ahead' : 'Today'}</span> ${t.label}</div>
+            <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 }
 
-function populateMonthFilter() {
-  const sel = document.getElementById('monthFilter');
-  const currentVal = sel.value;
+function populateFilters() {
+  const monthSel = document.getElementById('monthFilter');
+  const currentMonth = monthSel.value;
   const months = new Map();
 
   state.shifts.forEach(s => {
@@ -409,24 +551,34 @@ function populateMonthFilter() {
       months.set(ym, d.toLocaleString('default', { month: 'long', year: 'numeric' }));
     }
   });
-
-  sel.innerHTML = '<option value="ALL">All Upcoming Dates</option>' +
+  monthSel.innerHTML = '<option value="ALL">All Upcoming Dates</option>' +
     Array.from(months.entries()).map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+  if (currentMonth && Array.from(monthSel.options).some(o => o.value === currentMonth)) monthSel.value = currentMonth;
 
-  if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
-    sel.value = currentVal;
+  const staffSel = document.getElementById('staffFilter');
+  if (staffSel) {
+    const curStaff = staffSel.value;
+    staffSel.innerHTML =
+      '<option value="ALL">All Shifts</option>' +
+      '<option value="OPEN">Open / Needs Cover</option>' +
+      state.staff.map(s => `<option value="${s.fullName}">${s.fullName}</option>`).join('');
+    if (curStaff && Array.from(staffSel.options).some(o => o.value === curStaff)) staffSel.value = curStaff;
   }
 }
 
 function renderShifts() {
   const container = document.getElementById('shiftsContainer');
   const monthFilter = document.getElementById('monthFilter').value;
-  const shiftFilter = document.getElementById('shiftFilter').value;
+  const admin = isAdminUser();
+  const filterVal = admin
+    ? document.getElementById('staffFilter').value
+    : document.getElementById('shiftFilter').value;
 
   const filtered = state.shifts.filter(s => {
     if (monthFilter !== 'ALL' && !s.dateStr.startsWith(monthFilter)) return false;
-    if (shiftFilter === 'OPEN' && !s.isOpen) return false;
-    if (shiftFilter === 'MINE' && s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) === -1) return false;
+    if (filterVal === 'OPEN' && !s.isOpen) return false;
+    if (!admin && filterVal === 'MINE' && s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) === -1) return false;
+    if (admin && filterVal !== 'ALL' && filterVal !== 'OPEN' && s.staff.toLowerCase().indexOf(filterVal.toLowerCase()) === -1) return false;
     return true;
   });
 
@@ -436,17 +588,20 @@ function renderShifts() {
   }
 
   container.innerHTML = filtered.map(s => {
-    const isMine = s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) !== -1;
     const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
-    const coverLocked = s.coverSentRecent || isCoverLockedLocally(s.row, s.slot);
     let actionBtn = '';
 
-    if (isMine && (coverLocked || s.isOpen)) {
-      actionBtn = `<button class="btn" disabled>Request Sent</button>`;
-    } else if (s.isOpen) {
-      actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim Shift</button>`;
-    } else if (isMine) {
-      actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
+    // Andy gets a pure, clean read-only view (no Claim / Need Cover buttons)
+    if (!admin) {
+      const isMine = s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) !== -1;
+      const coverLocked = s.coverSentRecent || isCoverLockedLocally(s.row, s.slot);
+      if (isMine && (coverLocked || s.isOpen)) {
+        actionBtn = `<button class="btn" disabled>Request Sent</button>`;
+      } else if (s.isOpen) {
+        actionBtn = `<button class="btn btn-warn" onclick="claimShift(${s.row}, '${s.slot}', this)">Claim Shift</button>`;
+      } else if (isMine) {
+        actionBtn = `<button class="btn btn-outline" onclick="requestCover(${s.row}, '${s.slot}', '${s.staff}', this)">Need Cover</button>`;
+      }
     }
 
     return `
@@ -460,7 +615,7 @@ function renderShifts() {
           <div class="shift-meta">${s.time} &bull; <strong>${s.staff || 'Unassigned'}</strong></div>
           ${s.notes ? `<div class="shift-meta">${s.notes}</div>` : ''}
         </div>
-        <div>${actionBtn}</div>
+        ${actionBtn ? `<div>${actionBtn}</div>` : ''}
       </div>
     `;
   }).join('');
@@ -480,104 +635,72 @@ async function requestCover(row, slot, currentStaff, btnEl) {
 
   setCoverLockLocally(row, slot);
   const shiftObj = state.shifts.find(s => s.row === row && s.slot === slot);
-  if (shiftObj) {
-    shiftObj.coverSentRecent = true;
-    shiftObj.isOpen = true;
-  }
-  if (btnEl) {
-    btnEl.textContent = 'Request Sent';
-    btnEl.disabled = true;
-    btnEl.className = 'btn';
-  }
+  if (shiftObj) { shiftObj.coverSentRecent = true; shiftObj.isOpen = true; }
+  if (btnEl) { btnEl.textContent = 'Request Sent'; btnEl.disabled = true; btnEl.className = 'btn'; }
   showBanner('Sending cover alert...');
 
   try {
     const data = await postAction({ action: 'requestCover', row, slot, currentStaff, reason });
+    if (data.error) throw new Error(data.error);
     if (data.shifts) {
-      data.shifts.forEach(s => {
-        if (isCoverLockedLocally(s.row, s.slot)) s.coverSentRecent = true;
-      });
+      data.shifts.forEach(s => { if (isCoverLockedLocally(s.row, s.slot)) s.coverSentRecent = true; });
       state.shifts = data.shifts;
       saveToCache(state);
     }
-    renderHome();
-    renderShifts();
-    showBanner(data.msg || 'Request sent!', Boolean(data.cooldown));
+    renderAll();
+    showBanner(data.msg || 'Request sent!', Boolean(data.cooldown) || data.emailSent === false, 6000);
   } catch (err) {
-    showBanner('Error sending alert: ' + err.message, true);
+    showBanner('Error sending alert: ' + err.message, true, 6000);
   }
 }
 
 async function claimShift(row, slot, btnEl) {
-  if (btnEl) {
-    btnEl.disabled = true;
-    btnEl.textContent = 'Claiming...';
-  }
-
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Claiming...'; }
   try {
     const data = await postAction({ action: 'claimShift', row, slot, staffName: state.currentUser });
     clearCoverLockLocally(row, slot);
+    if (data.error) throw new Error(data.error);
 
     if (data.alreadyClaimed) {
-      showBanner('Already claimed by ' + data.claimedBy, true);
-      if (data.shifts) {
-        state.shifts = data.shifts;
-        saveToCache(state);
-        renderAll();
-      }
+      showBanner('Already claimed by ' + data.claimedBy, true, 5000);
+      if (data.shifts) { state.shifts = data.shifts; saveToCache(state); renderAll(); }
       return;
     }
 
-    if (btnEl) {
-      btnEl.textContent = 'Claimed!';
-      btnEl.className = 'btn btn-success';
-    }
-    showBanner('Shift claimed! Updating to Need Cover in 10s.');
+    if (btnEl) { btnEl.textContent = 'Claimed!'; btnEl.className = 'btn btn-success'; }
+    showBanner('Shift claimed! Turning into "Need Cover" in 10 seconds...', false, 10000);
+    if (data.shifts) { state.shifts = data.shifts; saveToCache(state); }
 
-    if (data.shifts) {
-      state.shifts = data.shifts;
-      saveToCache(state);
-    }
-
-    setTimeout(() => {
-      renderAll();
-    }, 10000);
+    setTimeout(() => { renderAll(); }, 10000);
   } catch (err) {
-    if (btnEl) {
-      btnEl.disabled = false;
-      btnEl.textContent = 'Claim Shift';
-    }
-    showBanner('Error claiming shift: ' + err.message, true);
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Claim Shift'; }
+    showBanner('Error claiming shift: ' + err.message, true, 6000);
   }
 }
 
 function renderChecklist() {
-  const isAdmin = state.adminUsers.includes(state.currentUser) || IS_DEV_MODE;
-  const showAm = isAdmin || isUserOnShiftToday('AM');
-  const showPm = isAdmin || isUserOnShiftToday('PM');
-
-  const amCard = document.getElementById('amChecklistCard');
-  const pmCard = document.getElementById('pmChecklistCard');
+  const admin = isAdminUser();
+  const wrapper = document.getElementById('shiftChecklistWrapper');
   const offNotice = document.getElementById('offShiftNotice');
 
-  amCard.style.display = showAm ? 'block' : 'none';
-  pmCard.style.display = showPm ? 'block' : 'none';
+  if (admin) {
+    wrapper.style.display = 'none';
+    offNotice.style.display = 'none';
+    return;
+  }
+  wrapper.style.display = 'block';
+
+  const showAm = IS_DEV_MODE || isUserOnShiftToday('AM');
+  const showPm = IS_DEV_MODE || isUserOnShiftToday('PM');
+  document.getElementById('amChecklistCard').style.display = showAm ? 'block' : 'none';
+  document.getElementById('pmChecklistCard').style.display = showPm ? 'block' : 'none';
   offNotice.style.display = (!showAm && !showPm) ? 'block' : 'none';
 
   const am = state.checklist.filter(t => t.phase === 'AM Shift');
   const pm = state.checklist.filter(t => t.phase === 'PM Shift');
-
   const renderList = (items) => items.length === 0
     ? '<div class="task-sub">No tasks loaded. Tap Sync.</div>'
-    : items.map(t => `
-      <div class="task-row">
-        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleChecklist('${t.id}')" />
-        <div>
-          <div class="task-label ${t.done ? 'done' : ''}">${t.label}</div>
-          ${t.done ? `<div class="task-sub">Done by ${t.by} at ${t.time}</div>` : ''}
-        </div>
-      </div>
-    `).join('');
+    : items.map(t => `<div class="task-row"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleChecklist('${t.id}')" /><div><div class="task-label ${t.done ? 'done' : ''}">${t.label}</div>${t.done ? `<div class="task-sub">Done by ${t.by} at ${t.time}</div>` : ''}</div></div>`).join('');
 
   document.getElementById('amChecklistContainer').innerHTML = renderList(am);
   document.getElementById('pmChecklistContainer').innerHTML = renderList(pm);
@@ -587,44 +710,44 @@ async function toggleChecklist(taskId) {
   const data = await postAction({ action: 'toggleChecklist', taskId, staffName: state.currentUser });
   if (data.checklist) {
     state.checklist = data.checklist;
+    if (data.checklistHistory) state.checklistHistory = data.checklistHistory;
     saveToCache(state);
     renderChecklist();
+    renderAdminHome();
   }
 }
 
 function renderAssignedTasks() {
   const container = document.getElementById('assignedTasksContainer');
-  const isAdmin = state.adminUsers.includes(state.currentUser);
-  const visible = state.assignedTasks.filter(t => {
-    if (t.done) return false;
-    if (isAdmin || IS_DEV_MODE) return true;
-    return t.assignedTo === state.currentUser || !t.assignedTo;
-  });
+  if (!container) return;
+  const visible = state.assignedTasks.filter(t => !t.done && (t.assignedTo === state.currentUser || !t.assignedTo));
 
   if (visible.length === 0) {
     container.innerHTML = '<div class="task-sub">All caught up! No open assigned tasks.</div>';
     return;
   }
 
-  container.innerHTML = visible.map(t => `
-    <div class="task-row" id="task-row-${t.id}">
-      <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
-      <div>
-        <div class="task-label">
-          <strong>[${t.shiftType}]</strong> ${t.label}
+  container.innerHTML = visible.map(t => {
+    const isPlan = t.shiftType.toLowerCase().includes('plan');
+    return `
+      <div class="task-row" id="task-row-${t.id}">
+        <input type="checkbox" onchange="toggleAssigned('${t.id}')" />
+        <div>
+          <div class="task-label"><span class="badge ${isPlan ? 'badge-plan' : 'badge-today'}">${isPlan ? 'Plan Ahead' : 'Today'}</span> ${t.label}</div>
+          <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
         </div>
-        <div class="task-sub">For: ${t.assignedTo}${t.dueDate ? ' • Due: ' + t.dueDate : ''}</div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-async function submitAssignedTask() {
-  const btn = document.getElementById('assignTaskBtn');
-  const assignedTo = document.getElementById('assignToSelect').value;
-  const shiftType = document.getElementById('assignShiftType').value;
-  const label = document.getElementById('assignTaskLabel').value.trim();
-  const dueDate = document.getElementById('assignDueDate').value.trim();
+async function submitAssignedTask(source) {
+  const isHome = source === 'home';
+  const btn = document.getElementById(isHome ? 'adminHomeAssignBtn' : 'assignTaskBtn');
+  const assignedTo = document.getElementById(isHome ? 'adminHomeAssignTo' : 'assignToSelect').value;
+  const shiftType = document.getElementById(isHome ? 'adminHomeAssignTiming' : 'assignShiftType').value;
+  const label = document.getElementById(isHome ? 'adminHomeAssignLabel' : 'assignTaskLabel').value.trim();
+  const dueDate = document.getElementById(isHome ? 'adminHomeAssignDue' : 'assignDueDate').value.trim();
   if (!label) return showBanner('Enter a task description.', true);
 
   btn.disabled = true;
@@ -638,17 +761,16 @@ async function submitAssignedTask() {
     if (data.assignedTasks) {
       state.assignedTasks = data.assignedTasks;
       saveToCache(state);
-      document.getElementById('assignTaskLabel').value = '';
-      document.getElementById('assignDueDate').value = '';
-      renderHome();
-      renderAssignedTasks();
+      document.getElementById(isHome ? 'adminHomeAssignLabel' : 'assignTaskLabel').value = '';
+      document.getElementById(isHome ? 'adminHomeAssignDue' : 'assignDueDate').value = '';
+      renderAll();
 
       btn.textContent = 'Task assigned!';
       btn.classList.add('btn-success');
       showBanner(assignedTo === 'ALL' ? 'Assigned to everyone individually!' : `Task assigned to ${assignedTo}!`);
 
       setTimeout(() => {
-        btn.textContent = '+ Add Task to Agenda';
+        btn.textContent = isHome ? '+ Assign Task' : '+ Add Task to Agenda';
         btn.classList.remove('btn-success');
         btn.disabled = false;
       }, 2500);
@@ -656,7 +778,7 @@ async function submitAssignedTask() {
       throw new Error('Could not save task.');
     }
   } catch (err) {
-    btn.textContent = '+ Add Task to Agenda';
+    btn.textContent = isHome ? '+ Assign Task' : '+ Add Task to Agenda';
     btn.disabled = false;
     showBanner('Error assigning task: ' + err.message, true);
   }
@@ -665,20 +787,14 @@ async function submitAssignedTask() {
 async function toggleAssigned(taskId) {
   ['task-row-' + taskId, 'home-task-row-' + taskId].forEach(id => {
     const el = document.getElementById(id);
-    if (el) {
-      el.style.opacity = '0.45';
-      el.style.textDecoration = 'line-through';
-    }
+    if (el) { el.style.opacity = '0.45'; el.style.textDecoration = 'line-through'; }
   });
   const data = await postAction({ action: 'toggleAssignedTask', taskId, staffName: state.currentUser });
   if (data.assignedTasks) {
     state.assignedTasks = data.assignedTasks;
     saveToCache(state);
     showBanner('Task completed & archived to sheet!');
-    setTimeout(() => {
-      renderHome();
-      renderAssignedTasks();
-    }, 600);
+    setTimeout(() => { renderAll(); }, 600);
   }
 }
 
@@ -686,12 +802,7 @@ function addTimeRange(containerId) {
   const container = document.getElementById(containerId);
   const row = document.createElement('div');
   row.className = 'range-row';
-  row.innerHTML = `
-    <input type="time" step="900" class="t-start" />
-    <span>to</span>
-    <input type="time" step="900" class="t-end" />
-    <button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>
-  `;
+  row.innerHTML = `<input type="time" step="900" class="t-start" /><span>to</span><input type="time" step="900" class="t-end" /><button type="button" class="remove-btn" onclick="this.parentElement.remove()">×</button>`;
   container.appendChild(row);
 }
 
@@ -720,11 +831,8 @@ function updateLiveUtilization() {
   const ring = document.getElementById('liveDonutRing');
   const ringText = document.getElementById('liveDonutText');
   const headline = document.getElementById('liveUtilHeadline');
-  const pillAvail = document.getElementById('pillHoursAvail');
-  const pillUsed = document.getElementById('pillHoursUsed');
-
-  pillAvail.textContent = `Total Hours: ${!isNaN(avail) ? avail : '--'}`;
-  pillUsed.textContent = `Hours Used: ${!isNaN(used) ? used : '--'}`;
+  document.getElementById('pillHoursAvail').textContent = `Total Hours: ${!isNaN(avail) ? avail : '--'}`;
+  document.getElementById('pillHoursUsed').textContent = `Hours Used: ${!isNaN(used) ? used : '--'}`;
 
   if (!isNaN(avail) && avail > 0 && !isNaN(used) && used >= 0) {
     const pct = Math.min(100, Math.max(0, Math.round((used / avail) * 100)));
@@ -758,6 +866,7 @@ async function submitAnalytics() {
   try {
     const data = await postAction({ action: 'submitAnalytics', entry });
     if (data.ok) {
+      if (data.analyticsHistory) { state.analyticsHistory = data.analyticsHistory; saveToCache(state); renderAdminHome(); }
       btn.textContent = `Logged! (${data.pct}%)`;
       btn.classList.add('btn-success');
       document.getElementById('analyticsNotes').value = '';
