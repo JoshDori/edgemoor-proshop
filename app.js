@@ -20,6 +20,19 @@ function isAdminUser() {
   return state.adminUsers.includes(state.currentUser);
 }
 
+// Links this device to the signed-in staff member in OneSignal & prompts for push permission
+function registerPushUser(fullName) {
+  if (!fullName || !window.OneSignalDeferred) return;
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.login(fullName.trim());
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        await OneSignal.Slidedown.promptPush();
+      }
+    } catch (e) {}
+  });
+}
+
 // Generates a 180x180 PNG apple-touch-icon
 function generatePngAppIcon() {
   try {
@@ -158,7 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
   state.currentUser = localStorage.getItem('proshop_user') || '';
 
   hydrateFromCache();
-  if (state.currentUser) playLaunchIntro();
+  if (state.currentUser) {
+    playLaunchIntro();
+    registerPushUser(state.currentUser);
+  }
   loadData(false);
 });
 
@@ -210,6 +226,7 @@ async function loadData(manualSync = false) {
     populateFilters();
     renderAll();
 
+    if (state.currentUser) registerPushUser(state.currentUser);
     if (manualSync) showBanner('Synced with Google Sheets!');
   } catch (err) {
     if (manualSync || state.shifts.length === 0) {
@@ -288,27 +305,20 @@ function lockUserIdentity() {
   populateFilters();
   renderAll();
   playLaunchIntro();
+  registerPushUser(chosen);
 }
 
 function updateAdminUI() {
   const admin = isAdminUser();
   document.getElementById('adminBadge').style.display = admin ? 'inline-block' : 'none';
-
-  // Home View switch
   document.getElementById('staffHomeView').style.display = admin ? 'none' : 'block';
   document.getElementById('adminHomeView').style.display = admin ? 'block' : 'none';
-
-  // Schedule filters switch (Andy gets employee dropdown instead of "My Shifts")
   document.getElementById('shiftFilter').style.display = admin ? 'none' : 'block';
   document.getElementById('staffFilter').style.display = admin ? 'block' : 'none';
-
-  // Checklist view switch
   document.getElementById('adminTaskPanel').style.display = (admin || IS_DEV_MODE) ? 'block' : 'none';
   document.getElementById('adminTeamTasksCard').style.display = admin ? 'block' : 'none';
   document.getElementById('adminOpsHistoryCard').style.display = admin ? 'block' : 'none';
   document.getElementById('staffAssignedTasksCard').style.display = admin ? 'none' : 'block';
-
-  // Resources switch (compact for Andy)
   document.getElementById('adminResourcesView').style.display = admin ? 'block' : 'none';
   document.getElementById('staffResourcesView').style.display = admin ? 'none' : 'block';
 }
@@ -329,9 +339,6 @@ function isUserOnShiftToday(slotFilter) {
   });
 }
 
-// ==========================================================
-// ANDY'S MANAGER HOME RENDERERS
-// ==========================================================
 function renderAdminHome() {
   const todayStr = getTodayStr();
   const todayAm = state.shifts.find(s => s.dateStr === todayStr && s.slot === 'AM');
@@ -350,7 +357,6 @@ function renderAdminHome() {
   document.getElementById('kpiOpenTasks').textContent = openTasksCount;
   document.getElementById('kpiChecklistDone').textContent = `${doneChecklistCount}/${state.checklist.length || 7}`;
 
-  // Analytics Snapshot Donut
   const latest = state.analyticsHistory[0];
   const ring = document.getElementById('adminDonutRing');
   const ringText = document.getElementById('adminDonutText');
@@ -365,7 +371,6 @@ function renderAdminHome() {
     ringText.textContent = '--%';
     sub.textContent = 'No analytics logged yet';
   }
-
   renderAdminAnalyticsRange(1);
 }
 
@@ -473,9 +478,6 @@ function renderAdminChecklistHistory(dayIndex, btnEl) {
   `).join('');
 }
 
-// ==========================================================
-// STAFF HOME RENDERER
-// ==========================================================
 function renderHome() {
   const firstName = state.currentUser ? state.currentUser.split(' ')[0] : 'there';
   document.getElementById('welcomeHeadline').textContent = `Welcome back, ${firstName}!`;
@@ -591,7 +593,6 @@ function renderShifts() {
     const slotBadge = s.slot === 'AM' ? 'badge-am' : 'badge-pm';
     let actionBtn = '';
 
-    // Andy gets a pure, clean read-only view (no Claim / Need Cover buttons)
     if (!admin) {
       const isMine = s.staff.toLowerCase().indexOf(state.currentUser.toLowerCase()) !== -1;
       const coverLocked = s.coverSentRecent || isCoverLockedLocally(s.row, s.slot);
