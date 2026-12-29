@@ -10,6 +10,18 @@
 
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
 
+  <!-- OneSignal Web Push SDK -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "91492dc7-a13b-4e7d-8094-501f35800c10",
+        serviceWorkerPath: "edgemoor-proshop/OneSignalSDKWorker.js"
+      });
+    });
+  </script>
+
   <style>
     :root {
       --green: #064e3b;
@@ -329,7 +341,7 @@
   <div class="container">
     <div id="statusBanner"></div>
 
-    <!-- HOME TAB (Switches between Staff Home & Andy's Manager Command Center) -->
+    <!-- HOME TAB -->
     <section id="tab-home" class="tab-content active">
       <!-- STAFF HOME -->
       <div id="staffHomeView">
@@ -391,7 +403,6 @@
           </div>
         </div>
 
-        <!-- Expandable Court Analytics Card -->
         <div class="card wf-item wf-3" id="adminAnalyticsCard">
           <div style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="toggleAnalyticsExpand()">
             <div style="display:flex; align-items:center; gap:14px;">
@@ -416,7 +427,6 @@
           </div>
         </div>
 
-        <!-- Quick Assign Task Box on Andy's Home -->
         <div class="card admin-panel wf-item wf-4">
           <h2>Assign a Task</h2>
           <div class="form-group">
@@ -478,19 +488,16 @@
         <button id="assignTaskBtn" class="btn" style="width:100%;" onclick="submitAssignedTask('checklist')">+ Add Task to Agenda</button>
       </div>
 
-      <!-- Andy's Grouped Open Tasks by Employee -->
       <div id="adminTeamTasksCard" class="card" style="display:none;">
         <h2>Team Open Tasks</h2>
         <div id="adminTeamTasksContainer"></div>
       </div>
 
-      <!-- Staff Assigned Tasks -->
       <div id="staffAssignedTasksCard" class="card">
         <h2>Assigned Tasks</h2>
         <div id="assignedTasksContainer"></div>
       </div>
 
-      <!-- Andy's Daily Ops Checklist with Day History Toggle -->
       <div id="adminOpsHistoryCard" class="card" style="display:none;">
         <h2>Daily Shop Operations</h2>
         <div class="pill-tabs">
@@ -501,7 +508,6 @@
         <div id="adminChecklistHistoryContainer"></div>
       </div>
 
-      <!-- Staff Daily Checklists -->
       <div id="shiftChecklistWrapper">
         <div id="amChecklistCard" class="card"><h2>AM Shift Checklist</h2><div id="amChecklistContainer"></div></div>
         <div id="pmChecklistCard" class="card"><h2>PM Shift Checklist</h2><div id="pmChecklistContainer"></div></div>
@@ -544,7 +550,6 @@
 
     <!-- RESOURCES TAB -->
     <section id="tab-resources" class="tab-content">
-      <!-- Compact Version for Andy -->
       <div id="adminResourcesView" style="display:none;">
         <div class="card">
           <h2>Quick Reference</h2>
@@ -559,7 +564,6 @@
         </div>
       </div>
 
-      <!-- Full Version for Staff -->
       <div id="staffResourcesView">
         <div class="card">
           <h2>Match Day Procedures (April 2026)</h2>
