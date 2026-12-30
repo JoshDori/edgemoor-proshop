@@ -10,29 +10,45 @@
 
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
 
-<!-- OneSignal Web Push SDK -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "91492dc7-a13b-4e7d-8094-501f35800c10",
-      safari_web_id: "web.onesignal.auto.24e91fba-47ec-4183-a873-89e8fb838de6",
-      serviceWorkerPath: "/edgemoor-proshop/OneSignalSDKWorker.js",
-      serviceWorkerParam: {
-        scope: "/edgemoor-proshop/"
-      },
-      notifyButton: {
-        enable: true,
-        offset: {
-          bottom: "88px",
-          right: "16px"
+  <!-- OneSignal Web Push SDK -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "91492dc7-a13b-4e7d-8094-501f35800c10",
+        safari_web_id: "web.onesignal.auto.24e91fba-47ec-4183-a873-89e8fb838de6",
+        serviceWorkerPath: "/edgemoor-proshop/OneSignalSDKWorker.js",
+        serviceWorkerParam: {
+          scope: "/edgemoor-proshop/"
         }
+      });
+
+      // Show the Enable Alerts button only if not subscribed
+      function updatePushButton() {
+        const btn = document.getElementById("enablePushBtn");
+        if (!btn) return;
+        const isSubscribed = OneSignal.User.PushSubscription.optedIn;
+        btn.style.display = isSubscribed ? "none" : "inline-block";
       }
+
+      OneSignal.User.PushSubscription.addEventListener("change", updatePushButton);
+      setTimeout(updatePushButton, 800);
     });
-  });
-</script>
-    });
+
+    async function triggerPushPrompt() {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          if (OneSignal.Notifications.permission) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+        } catch (err) {
+          alert("Push error: " + (err && err.message ? err.message : err));
+        }
+      });
+    }
   </script>
 
   <style>
@@ -348,7 +364,10 @@
 
   <div class="user-bar">
     <div><strong>Signed in as:</strong> <span id="lockedUserName">Loading...</span></div>
-    <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">MANAGER</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="enablePushBtn" class="btn-sm" style="background:#d97706; color:#fff; display:none;" onclick="triggerPushPrompt()">Enable Alerts</button>
+      <span id="adminBadge" style="display:none; background:#064e3b; color:#fff; padding:3px 9px; border-radius:12px; font-size:11px; font-weight:700;">MANAGER</span>
+    </div>
   </div>
 
   <div class="container">
